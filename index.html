@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Meu controle</title>
+  <meta name="description" content="Finanças, clientes e treino num lugar só.">
+  <meta name="theme-color" content="#f5f2ed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Meu controle">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone-192.png">
+  <link rel="apple-touch-icon" href="icone-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+  <!-- Login -->
+  <main id="login" class="login" hidden>
+    <div class="login-caixa">
+      <div class="logo-grande" data-icon="spark"></div>
+      <h1>Meu controle</h1>
+      <p class="sub">Finanças, clientes e treino num lugar só.</p>
+      <form id="login-form">
+        <label class="label" for="lg-email">E-mail</label>
+        <input class="input" id="lg-email" type="email" autocomplete="email" required>
+        <label class="label" for="lg-senha">Senha</label>
+        <input class="input" id="lg-senha" type="password" autocomplete="current-password" required>
+        <p class="erro" id="lg-erro" role="alert" hidden></p>
+        <button class="btn primary grande" type="submit">Entrar</button>
+        <p class="hint">É o mesmo login do seu painel.</p>
+      </form>
+    </div>
+  </main>
+
+  <!-- App -->
+  <div id="app" hidden>
+    <header class="topo">
+      <div>
+        <p class="topo-data" id="topo-data"></p>
+        <h1 id="topo-titulo">Início</h1>
+      </div>
+      <button class="icone-btn" id="olho" aria-label="Esconder valores" title="Esconder valores" data-icon="eye"></button>
+    </header>
+    <p class="aviso-local" id="aviso-local" hidden>Modo de teste: os dados ficam só neste navegador.</p>
+
+    <main class="conteudo">
+      <section data-pg="inicio" id="pg-inicio"></section>
+      <section data-pg="financas" id="pg-financas" hidden></section>
+      <section data-pg="clientes" id="pg-clientes" hidden></section>
+      <section data-pg="treino" id="pg-treino" hidden></section>
+    </main>
+
+    <button class="fab" id="fab" aria-label="Adicionar" data-icon="plus"></button>
+
+    <nav class="abas" aria-label="Seções">
+      <button data-ir="inicio"><span data-icon="home"></span>Início</button>
+      <button data-ir="financas"><span data-icon="wallet"></span>Finanças</button>
+      <button data-ir="clientes"><span data-icon="users"></span>Clientes</button>
+      <button data-ir="treino"><span data-icon="dumbbell"></span>Treino</button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toasts" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
