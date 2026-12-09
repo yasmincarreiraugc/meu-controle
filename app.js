@@ -578,6 +578,11 @@ function rTreino() {
   const ultimoDe = (id) => D.feitos.filter((f) => f.treino_id === id).map((f) => f.data).sort().pop();
 
   $("#pg-treino").innerHTML = `
+    <a class="card escuro" href="central-de-treino.html" style="display:flex;align-items:center;gap:14px;text-decoration:none">
+      <span style="font-size:30px" aria-hidden="true">🏋️‍♀️</span>
+      <span style="flex:1"><b style="font-family:var(--titulo);font-size:24px;display:block">Central de treino</b>
+        <span class="rot">Treino do dia, medalhas, níveis, medidas e fotos</span></span>
+      <span aria-hidden="true" style="font-size:24px">›</span></a>
     <div class="card">
       <div class="card-topo"><h2>${icon("dumbbell")} Esta semana</h2><span class="etiqueta">${mes} no mês</span></div>
       ${semanaHtml()}
