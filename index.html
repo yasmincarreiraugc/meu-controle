@@ -134,6 +134,11 @@ p { margin: 0; }
 .chip { border: 0; min-height: 44px; padding: 8px 16px; border-radius: 99px; background: var(--off); font-weight: 600; font-size: 14px; }
 .chip[aria-pressed="true"] { background: var(--tx); color: #fff; }
 .chip.rosa[aria-pressed="true"] { background: var(--rosa); color: var(--tx); }
+.modalidades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mod { border: 2px solid transparent; background: var(--off); border-radius: 16px; min-height: 64px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; font-weight: 600; text-align: center; line-height: 1.15; }
+.mod span { font-size: 22px; }
+.mod[aria-pressed="true"] { background: var(--rosa-c); border-color: var(--tx); }
+.mod.largo { width: 100%; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 52px; padding: 8px 14px; margin-bottom: 8px; font-size: 14px; text-align: left; }
 
 /* tela cheia (treino do dia, medalhas, níveis) */
 .tela { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -472,11 +477,19 @@ const MODELO = [
     ] },
   { id: "sabado", dia: 6, nome: "Treino sábado – Cross", emoji: "🏃‍♀️", cor: "amarelo", cross: true },
 ];
-const EXTRAS = [
-  { id: "correr", nome: "Corrida", emoji: "🏃‍♀️" },
-  { id: "bike", nome: "Pedalada de bike", emoji: "🚴‍♀️" },
-  { id: "cross", nome: "Cross", emoji: "⚡" },
+// Todas as modalidades: usadas na "Atividade livre" do treino e no treino
+// adicional do calendário. (Os ids correr, bike e cross já existiam.)
+const MODALIDADES = [
+  ["cross", "Cross", "⚡"], ["correr", "Corrida", "🏃‍♀️"], ["caminhada", "Caminhada", "🚶‍♀️"], ["bike", "Pedalada de bike", "🚴‍♀️"],
+  ["spinning", "Spinning", "🚲"], ["natacao", "Natação", "🏊‍♀️"], ["hidro", "Hidroginástica", "💦"], ["danca", "Dança", "💃"],
+  ["zumba", "Zumba", "🎶"], ["boxe", "Boxe", "🥊"], ["muaythai", "Muay thai", "🦵"], ["jiujitsu", "Jiu-jitsu", "🥋"],
+  ["judo", "Judô", "🥋"], ["karate", "Karatê", "🥋"], ["pilates", "Pilates", "🧘‍♀️"], ["yoga", "Yoga", "🧘"],
+  ["funcional", "Funcional", "🤸‍♀️"], ["hiit", "HIIT", "🔥"], ["musculacao", "Musculação", "🏋️‍♀️"], ["alongamento", "Alongamento", "🙆‍♀️"],
+  ["beach", "Beach tennis", "🎾"], ["tenis", "Tênis", "🎾"], ["volei", "Vôlei", "🏐"], ["futebol", "Futebol", "⚽"],
+  ["basquete", "Basquete", "🏀"], ["escalada", "Escalada", "🧗‍♀️"], ["remo", "Remo", "🚣‍♀️"], ["surf", "Surf", "🏄‍♀️"],
+  ["patins", "Patins", "⛸️"], ["trilha", "Trilha", "🥾"], ["outra", "Outra atividade", "✨"],
 ];
+const EXTRAS = MODALIDADES.map(([id, nome, emoji]) => ({ id, nome, emoji }));
 const infoReg = (id) => meusTreinos().find((t) => t.id === id) || MODELO.find((t) => t.id === id) || EXTRAS.find((e) => e.id === id) || { nome: id, emoji: "✓" };
 
 // ---------- plano de cada pessoa ----------
@@ -514,17 +527,31 @@ function editarTreinoPlano(id) {
     <span class="label">Tipo</span>
     <div class="chips" role="radiogroup" aria-label="Tipo de treino">
       <button type="button" class="chip" data-tipo="lista" aria-pressed="${!t?.cross}">Lista de exercícios</button>
-      <button type="button" class="chip" data-tipo="livre" aria-pressed="${!!t?.cross}">Atividade livre (Cross, aula, corrida)</button></div>
+      <button type="button" class="chip" data-tipo="livre" aria-pressed="${!!t?.cross}">Atividade livre (modalidades)</button></div>
     <div id="pt-lista" ${t?.cross ? "hidden" : ""}>
       <div id="pt-exs">${(t?.ex?.length ? t.ex : [[], [], []]).map(linhaEx).join("")}</div>
       <button type="button" class="btn peq" id="pt-mais" style="margin-top:10px">+ Exercício</button></div>
     <div id="pt-livre" ${t?.cross ? "" : "hidden"}>
-      <label class="label" for="pt-texto">O que fazer nesse dia</label>
+      <span class="label">Modalidade</span>
+      <div class="modalidades" role="radiogroup" aria-label="Modalidade">${MODALIDADES.map(([id, n, e]) =>
+        `<button type="button" class="mod" data-mod="${id}" aria-pressed="${(t?.modalidade || (t?.cross && /cross/i.test(t?.nome || "") ? "cross" : "")) === id}"><span aria-hidden="true">${e}</span>${n}</button>`).join("")}</div>
+      <label class="label" for="pt-texto">O que fazer nesse dia <small>(opcional)</small></label>
       <textarea class="input" id="pt-texto" rows="3" maxlength="300" placeholder="Ex: Faça o WOD do seu box.">${esc(t?.texto || "")}</textarea></div>
     <div class="acoes">${t ? `<button type="button" class="btn" id="pt-excluir" style="color:var(--verm)">Excluir</button>` : `<button type="button" class="btn" data-fechar>Cancelar</button>`}
       <button type="button" class="btn prim" id="pt-salvar">Salvar</button></div>`);
   const el = m.el;
   let emoji = t?.emoji || EMOJIS[0], livre = !!t?.cross;
+  let modalidade = $(".mod[aria-pressed=true]", el)?.dataset.mod || null;
+  $$("[data-mod]", el).forEach((b) => b.addEventListener("click", () => {
+    modalidade = b.dataset.mod;
+    $$("[data-mod]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    const [, n, e] = MODALIDADES.find((x) => x[0] === modalidade);
+    // Já sugere o nome e o ícone (dá para mudar).
+    if (!$("#pt-nome", el).value.trim()) $("#pt-nome", el).value = n;
+    emoji = e;
+    const chip = $$("[data-e]", el).find((x) => x.dataset.e === e);
+    $$("[data-e]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === chip)));
+  }));
   $$("[data-e]", el).forEach((b) => b.addEventListener("click", () => { emoji = b.dataset.e; $$("[data-e]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
   $$("[data-tipo]", el).forEach((b) => b.addEventListener("click", () => {
     livre = b.dataset.tipo === "livre";
@@ -549,7 +576,9 @@ function editarTreinoPlano(id) {
     }).filter((x) => x[0]);
     if (!livre && !ex.length) { aviso("Coloque pelo menos um exercício."); return; }
     const novo = { ...(t || {}), id: t?.id || novoIdTreino(), nome, emoji, dia: diaV === "" ? null : Number(diaV), cross: livre || undefined,
-      sub: livre ? "Atividade livre" : undefined, tituloLivre: livre ? nome : undefined, texto: livre ? $("#pt-texto", el).value.trim() : undefined, ex };
+      sub: livre ? (MODALIDADES.find((x) => x[0] === modalidade)?.[1] || "Atividade livre") : undefined, modalidade: livre ? modalidade || undefined : undefined,
+      tituloLivre: livre ? nome : undefined, texto: livre ? $("#pt-texto", el).value.trim() : undefined, ex };
+    if (livre && !modalidade) { aviso("Escolha a modalidade."); return; }
     const l = meusTreinos();
     const i = l.findIndex((x) => x.id === novo.id);
     if (i >= 0) l[i] = novo; else l.push(novo);
@@ -1149,11 +1178,11 @@ const FIG = {
     pts: { braco_d: [47, 276], torax: [169, 272], braco: [290, 279], cintura: [102, 401], abdomen: [237, 400], quadril: [77, 512],
       coxa_d: [89, 632], coxa: [257, 632], panturrilha_d: [89, 800], panturrilha: [255, 799] } },
 };
-// Lado e altura (em pixels da foto) de cada etiqueta.
+// Lado de cada etiqueta e quanto ela sobe/desce em relação ao ponto (pixels da foto).
 const ETIQ = {
-  braco_d: ["e", 225, "Braço", "(direito)"], torax: ["e", 320, "Tórax", ""], cintura: ["e", 400, "Cintura", ""], quadril: ["e", 495, "Quadril", ""],
-  coxa_d: ["e", 630, "Coxa", "(direita)"], panturrilha_d: ["e", 805, "Panturrilha", "(direita)"],
-  braco: ["d", 270, "Braço", "(esquerdo)"], abdomen: ["d", 405, "Abdômen", ""], coxa: ["d", 635, "Coxa", "(esquerda)"], panturrilha: ["d", 805, "Panturrilha", "(esquerda)"],
+  braco_d: ["e", -40, "Braço", "(direito)"], torax: ["e", 32, "Tórax", ""], cintura: ["e", 0, "Cintura", ""], quadril: ["e", 0, "Quadril", ""],
+  coxa_d: ["e", 0, "Coxa", "(direita)"], panturrilha_d: ["e", 0, "Panturrilha", "(direita)"],
+  braco: ["d", -8, "Braço", "(esquerdo)"], abdomen: ["d", 0, "Abdômen", ""], coxa: ["d", 0, "Coxa", "(esquerda)"], panturrilha: ["d", 0, "Panturrilha", "(esquerda)"],
 };
 function boneco(sexo, vals = null) {
   const F = FIG[sexo] || FIG.f;
@@ -1165,7 +1194,7 @@ function boneco(sexo, vals = null) {
     const [lado, ly, nome, sub] = ETIQ[key];
     const bh = vals ? 38 : sub ? 34 : 26;
     const [px, py] = P(pt);
-    const cy = iy + ly * k;
+    const cy = iy + (pt[1] + ly) * k;
     const bx = lado === "e" ? 3 : W - bw - 3, by = cy - bh / 2, mx = bx + bw / 2;
     const borda = lado === "e" ? bx + bw : bx;
     const v = vals?.[key];
@@ -1186,12 +1215,12 @@ function boneco(sexo, vals = null) {
   const desc = vals ? `Corpo com as medidas: ${Object.keys(F.pts).map((key) => `${nomeCampo(key)} ${vals[key] != null ? num(vals[key]) + " cm" : "sem medida"}`).join(", ")}`
     : "Foto do corpo mostrando onde medir tórax, cintura, abdômen, quadril, braços, coxas e panturrilhas";
   return `<svg class="boneco" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}">
-    <rect width="${W}" height="${H}" rx="20" fill="#000"/>
+    <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="20" fill="#fff" stroke="#F3D6E4"/>
     <image href="${F.img}" x="${ix}" y="${iy}" width="${iw}" height="${1000 * k}" preserveAspectRatio="none"/>${marcas}</svg>`;
 }
 
 // ---------- aba ----------
-let mdAberto = false, campoGrafMd = "peso", cmpDe = null, cmpAte = null;
+let mdAberto = false;
 const diasEntre = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000);
 function valoresAtuais(lista) {
   const v = {};
@@ -1223,17 +1252,6 @@ function rMedidas() {
     return;
   }
 
-  const datas = lista.map((m) => m.data);
-  if (!datas.includes(cmpDe)) cmpDe = datas[0] || null;
-  if (!datas.includes(cmpAte)) cmpAte = datas[datas.length - 1] || null;
-  const A = lista.find((m) => m.data === cmpDe), B = lista.find((m) => m.data === cmpAte);
-  const linhaCmp = (nome, a, b, k, casas = 1, un = "") => {
-    const dif = a != null && b != null ? b - a : null;
-    const bom = dif != null && dif < 0 && DESCER_BOM.includes(k);
-    return `<tr><td>${nome}</td><td>${a != null ? num(a, casas) : "–"}</td><td>${b != null ? num(b, casas) : "–"}</td>
-      <td class="${bom ? "desce" : dif ? "sobe" : ""}">${dif == null ? "–" : dif === 0 ? "=" : `${dif < 0 ? "▼" : "▲"} ${num(Math.abs(dif), casas)}${un}`}</td></tr>`;
-  };
-  const rcq = (m) => (m?.cintura && m?.quadril ? m.cintura / m.quadril : null);
   const aviso15 = dias != null && dias > 15;
 
   el.innerHTML = `<div class="titulo-aba"><h1>Medidas</h1></div>
@@ -1271,24 +1289,6 @@ function rMedidas() {
       : `<div class="boneco-box" style="opacity:.55">${boneco(sexo, {})}</div><p class="muted" style="text-align:center">Suas medidas aparecem aqui no corpo depois do primeiro cadastro.</p>`}
     </div>
 
-    <div class="card">
-      <h3>Comparativo</h3>
-      ${lista.length >= 2 ? `<div class="grid2" style="margin-top:8px">
-          <div><label class="label" for="cmp-de">De</label><select class="input" id="cmp-de">${datas.map((d) => `<option value="${d}" ${d === cmpDe ? "selected" : ""}>${dataBR(d)}</option>`).join("")}</select></div>
-          <div><label class="label" for="cmp-ate">Para</label><select class="input" id="cmp-ate">${datas.map((d) => `<option value="${d}" ${d === cmpAte ? "selected" : ""}>${dataBR(d)}</option>`).join("")}</select></div></div>
-        <table class="tabela cmp"><thead><tr><th>Medida</th><th>${dataBR(cmpDe).slice(0, 5)}</th><th>${dataBR(cmpAte).slice(0, 5)}</th><th>Diferença</th></tr></thead>
-          <tbody>${CAMPOS.map(([k, n, u]) => linhaCmp(`${curto(n)} <small>(${u})</small>`, A?.[k], B?.[k], k)).join("")}
-          ${linhaCmp("Cintura/quadril", rcq(A), rcq(B), "cintura", 2)}</tbody></table>
-        <p class="pequeno muted" style="margin-top:8px">▼ verde: diminuiu onde é bom diminuir.</p>`
-      : `<p class="muted" style="margin-top:8px">O comparativo aparece a partir do segundo cadastro de medidas.</p>`}
-    </div>
-
-    <div class="card">
-      <h3>Gráfico</h3>
-      <div class="chips" role="group" aria-label="Escolher medida" style="margin-top:12px">${CAMPOS.map(([k, n]) => `<button class="chip" data-gmd="${k}" aria-pressed="${k === campoGrafMd}">${curto(n)}</button>`).join("")}</div>
-      ${grafico(campoGrafMd)}
-    </div>
-
     ${lista.length ? `<h2>Histórico</h2>
     <div class="card">${[...lista].reverse().map((m) => `<div class="hist"><div class="hist-topo"><b>${dataBR(m.data)}</b>
         <span style="display:flex;gap:8px"><button class="btn peq" data-md-editar="${m.data}">Editar</button><button class="x" data-md-apagar="${m.data}" aria-label="Excluir registro de ${dataBR(m.data)}">✕</button></span></div>
@@ -1321,9 +1321,6 @@ function rMedidas() {
       aviso("Medidas salvas!");
     });
   }
-  $("#cmp-de", el)?.addEventListener("change", (e) => { cmpDe = e.target.value; rMedidas(); });
-  $("#cmp-ate", el)?.addEventListener("change", (e) => { cmpAte = e.target.value; rMedidas(); });
-  $$("[data-gmd]", el).forEach((b) => b.addEventListener("click", () => { campoGrafMd = b.dataset.gmd; rMedidas(); }));
   $$("[data-md-editar]", el).forEach((b) => b.addEventListener("click", () => {
     mdAberto = true; rMedidas();
     $("#md-data", el).value = b.dataset.mdEditar; preencher(b.dataset.mdEditar);
@@ -1374,23 +1371,42 @@ function calendario() {
     <div class="cal-nav"><button data-cal="-1" aria-label="Mês anterior">‹</button><b>${MESES[m - 1]} ${a}</b><button data-cal="1" aria-label="Próximo mês">›</button></div>
     <div class="cal">${["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((s) => `<span class="sem">${s}</span>`).join("")}${cel}</div>
     <div class="legenda"><span><i style="background:var(--azul)"></i>Treinou</span><span><i style="background:var(--verm-c);border:1px solid var(--verm)"></i>Ausência</span>
-      <span>🏃‍♀️ Corrida</span><span>🚴‍♀️ Bike</span><span>⚡ Cross extra</span></div>
+      <span>✓ Treino da planilha</span><span>⚡🏊‍♀️💃 Treino adicional</span></div>
+    <p class="pequeno muted" style="margin-top:8px">Toque num dia para ver, abrir ou adicionar um treino.</p>
     <button class="btn azul cheio" style="margin-top:14px" data-dia="${h}">+ Adicionar treino</button>`;
 }
 
 function abrirDia(iso) {
   const ids = porData()[iso] || [];
+  const plano = meusTreinos();
   const m = modal(`<h2>${diaMes(iso)}</h2>
     ${ids.length ? `<div style="margin:8px 0 6px">${ids.map((id) => `<div class="hist-topo" style="padding:8px 0;border-bottom:1px solid var(--linha)">
-      <span>${infoReg(id).emoji} ${esc(infoReg(id).nome)}</span><button class="btn peq" data-rem="${id}">Remover</button></div>`).join("")}</div>` : `<p class="muted">Nenhum treino nesse dia.</p>`}
+      <span>${infoReg(id).emoji} ${esc(infoReg(id).nome)}</span>
+      <span style="display:flex;gap:6px">${plano.some((t) => t.id === id) ? `<button class="btn peq azul" data-abrir-t="${id}">Abrir</button>` : ""}<button class="btn peq" data-rem="${id}">Remover</button></span></div>`).join("")}</div>`
+      : `<p class="muted">${iso < hoje() ? "Nenhum treino nesse dia." : "Nenhum treino ainda hoje."}</p>`}
+    <h3 style="margin-top:16px">Adicionar treino</h3>
     <label class="label" for="dia-data">Data</label>
     <input class="input" type="date" id="dia-data" value="${iso}" max="${hoje()}">
-    <label class="label" for="dia-tipo">Treino</label>
-    <select class="input" id="dia-tipo">
-      <optgroup label="Treinos da semana">${meusTreinos().map((t) => `<option value="${t.id}">${t.emoji} ${esc(t.nome)}</option>`).join("")}</optgroup>
-      <optgroup label="Extras">${EXTRAS.map((e) => `<option value="${e.id}">${e.emoji} ${e.nome}</option>`).join("")}</optgroup>
-    </select>
+    <div class="chips" role="tablist" aria-label="Tipo de treino" style="margin-top:12px">
+      <button type="button" class="chip" data-grupo="planilha" aria-pressed="${plano.length ? "true" : "false"}">Treino da planilha</button>
+      <button type="button" class="chip" data-grupo="adicional" aria-pressed="${plano.length ? "false" : "true"}">Treino adicional</button></div>
+    <div id="dia-planilha" style="margin-top:10px" ${plano.length ? "" : "hidden"}>${plano.length ? plano.map((t) =>
+      `<button type="button" class="mod largo" data-escolha="${t.id}" aria-pressed="false"><span aria-hidden="true">${t.emoji}</span>${esc(t.nome)}</button>`).join("")
+      : `<p class="muted">Você ainda não montou treinos na aba Treino.</p>`}</div>
+    <div id="dia-adicional" class="modalidades" style="margin-top:10px" ${plano.length ? "hidden" : ""}>${MODALIDADES.map(([id, n, e]) =>
+      `<button type="button" class="mod" data-escolha="${id}" aria-pressed="false"><span aria-hidden="true">${e}</span>${n}</button>`).join("")}</div>
     <div class="acoes"><button class="btn" data-fechar>Fechar</button><button class="btn prim" id="dia-add">Adicionar</button></div>`);
+  let escolha = null;
+  $$("[data-grupo]", m.el).forEach((b) => b.addEventListener("click", () => {
+    $$("[data-grupo]", m.el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $("#dia-planilha", m.el).hidden = b.dataset.grupo !== "planilha";
+    $("#dia-adicional", m.el).hidden = b.dataset.grupo !== "adicional";
+  }));
+  $$("[data-escolha]", m.el).forEach((b) => b.addEventListener("click", () => {
+    escolha = b.dataset.escolha;
+    $$("[data-escolha]", m.el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+  $$("[data-abrir-t]", m.el).forEach((b) => b.addEventListener("click", () => { m.fechar(); abrirTreino(b.dataset.abrirT, true); }));
   $$("[data-rem]", m.el).forEach((b) => b.addEventListener("click", () => {
     marcar(iso, b.dataset.rem, false);
     salvar();
@@ -1400,8 +1416,9 @@ function abrirDia(iso) {
   }));
   $("#dia-add", m.el).addEventListener("click", () => {
     const d = $("#dia-data", m.el).value;
-    const id = $("#dia-tipo", m.el).value;
+    const id = escolha;
     if (!d) return;
+    if (!id) { aviso("Escolha o treino."); return; }
     if (d > hoje()) { aviso("Só dá para registrar até hoje."); return; }
     if ((porData()[d] || []).includes(id)) { aviso("Esse treino já está nesse dia."); return; }
     m.fechar();
@@ -1433,6 +1450,34 @@ function grafico(campo) {
     <p class="pequeno" style="margin-top:4px">Variação: <b>${dif > 0 ? "+" : dif < 0 ? "−" : ""}${num(Math.abs(dif))} ${u}</b> desde o primeiro registro.</p>`;
 }
 
+// Comparativo de medidas entre duas datas (aba Evolução).
+let cmpDe = null, cmpAte = null;
+function comparativoHtml() {
+  const lista = medidas();
+  const datas = lista.map((m) => m.data);
+  if (!datas.includes(cmpDe)) cmpDe = datas[0] || null;
+  if (!datas.includes(cmpAte)) cmpAte = datas[datas.length - 1] || null;
+  const A = lista.find((m) => m.data === cmpDe), B = lista.find((m) => m.data === cmpAte);
+  const linhaCmp = (nome, a, b, k, casas = 1) => {
+    const dif = a != null && b != null ? b - a : null;
+    const bom = dif != null && dif < 0 && DESCER_BOM.includes(k);
+    return `<tr><td>${nome}</td><td>${a != null ? num(a, casas) : "–"}</td><td>${b != null ? num(b, casas) : "–"}</td>
+      <td class="${bom ? "desce" : dif ? "sobe" : ""}">${dif == null ? "–" : dif === 0 ? "=" : `${dif < 0 ? "▼" : "▲"} ${num(Math.abs(dif), casas)}`}</td></tr>`;
+  };
+  const rcq = (m) => (m?.cintura && m?.quadril ? m.cintura / m.quadril : null);
+  return `<div class="card">
+    <h3>Comparativo de medidas</h3>
+    ${lista.length >= 2 ? `<div class="grid2" style="margin-top:8px">
+        <div><label class="label" for="cmp-de">De</label><select class="input" id="cmp-de">${datas.map((d) => `<option value="${d}" ${d === cmpDe ? "selected" : ""}>${dataBR(d)}</option>`).join("")}</select></div>
+        <div><label class="label" for="cmp-ate">Para</label><select class="input" id="cmp-ate">${datas.map((d) => `<option value="${d}" ${d === cmpAte ? "selected" : ""}>${dataBR(d)}</option>`).join("")}</select></div></div>
+      <table class="tabela cmp"><thead><tr><th>Medida</th><th>${dataBR(cmpDe).slice(0, 5)}</th><th>${dataBR(cmpAte).slice(0, 5)}</th><th>Diferença</th></tr></thead>
+        <tbody>${CAMPOS.map(([k, n, u]) => linhaCmp(`${curto(n)} <small>(${u})</small>`, A?.[k], B?.[k], k)).join("")}
+        ${linhaCmp("Cintura/quadril", rcq(A), rcq(B), "cintura", 2)}</tbody></table>
+      <p class="pequeno muted" style="margin-top:8px">▼ verde: diminuiu onde é bom diminuir.</p>`
+    : `<p class="muted" style="margin-top:8px">O comparativo aparece a partir do segundo cadastro de medidas (aba Medidas).</p>`}
+  </div>`;
+}
+
 function rEvolucao() {
   const mp = metaPeso();
   const focos = cfg("foco", []);
@@ -1452,9 +1497,11 @@ function rEvolucao() {
         <p class="pequeno muted">Começou em ${num(mp.ini)} kg (primeiro peso registrado).</p>` : ""}
     </div>
 
+    ${comparativoHtml()}
+
     <div class="card">
-      <h3>Evolução das medidas</h3>
-      <div class="chips" role="group" aria-label="Escolher medida" style="margin-top:12px">${CAMPOS.map(([k, n]) => `<button class="chip" data-graf="${k}" aria-pressed="${k === campoGraf}">${n}</button>`).join("")}</div>
+      <h3>Gráfico das medidas</h3>
+      <div class="chips" role="group" aria-label="Escolher medida" style="margin-top:12px">${CAMPOS.map(([k, n]) => `<button class="chip" data-graf="${k}" aria-pressed="${k === campoGraf}">${curto(n)}</button>`).join("")}</div>
       ${grafico(campoGraf)}
     </div>
 
@@ -1481,6 +1528,8 @@ function rEvolucao() {
     aviso("Meta salva!");
   });
   $$("[data-graf]").forEach((b) => b.addEventListener("click", () => { campoGraf = b.dataset.graf; rEvolucao(); }));
+  $("#cmp-de")?.addEventListener("change", (e) => { cmpDe = e.target.value; rEvolucao(); });
+  $("#cmp-ate")?.addEventListener("change", (e) => { cmpAte = e.target.value; rEvolucao(); });
   $$("[data-foco]").forEach((b) => b.addEventListener("click", () => {
     const f = new Set(cfg("foco", []));
     f.has(b.dataset.foco) ? f.delete(b.dataset.foco) : f.add(b.dataset.foco);
@@ -1859,7 +1908,11 @@ document.addEventListener("click", (e) => {
   if ((x = t.closest("[data-fig]"))) return figurinha(x.dataset.fig);
   if (t.closest("#ir-medalhas")) return abrirMedalhas();
   if (t.closest("#ir-niveis")) return abrirNiveis();
-  if ((x = t.closest("[data-treino]"))) return abrirTreino(x.dataset.treino);
+  if ((x = t.closest("[data-treino]"))) {
+    // Concluído na semana: fica fechado até segunda; dá para ver pelo calendário da Evolução.
+    if (feitoNaSemana(x.dataset.treino)) return aviso("Treino feito nesta semana! Ele abre de novo na segunda. Para ver, toque no dia no calendário da aba Evolução.");
+    return abrirTreino(x.dataset.treino);
+  }
   if ((x = t.closest("[data-cal]"))) {
     const [a, m] = P(calMes + "-01");
     calMes = isoDe(new Date(a, m - 1 + Number(x.dataset.cal), 1)).slice(0, 7);
