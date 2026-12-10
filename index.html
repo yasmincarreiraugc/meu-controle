@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Central de treino</title>
 <meta name="description" content="Treinos, medidas, evolução, alimentação e fotos.">
-<meta name="theme-color" content="#F4F6F5">
+<meta name="theme-color" content="#E4E8EB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,11 +19,11 @@
 <style>
 :root {
   color-scheme: light;
-  --rosa: #B8F34A; --rosa-c: #E4F7C5; --rosa-cc: #F1FBE1;
-  --azul: #B8F34A; --azul-c: #E8ECEA; --azul-cc: #F1F3F2;
-  --creme: #FFFFFF; --creme-c: #F7F8F7;
-  --off: #EEF1EF; --bg: #F4F6F5; --bege: #FFFFFF; --bege-e: #DDE3E0;
-  --tx: #20252B; --muted: #64716B; --linha: #E3E7E5;
+  --rosa: #D3FF01; --rosa-c: #F0FFB0; --rosa-cc: #F8FFD9;
+  --azul: #D3FF01; --azul-c: #D5DBE0; --azul-cc: #F1F3F2;
+  --creme: #FFFFFF; --creme-c: #F2F4F6;
+  --off: #D5DBE0; --bg: #E4E8EB; --bege: #FFFFFF; --bege-e: #C9D0D6;
+  --tx: #1A1A1A; --muted: #4D4D4D; --linha: #C9D0D6;
   --verde: #12804A; --verm: #C42B3A; --verm-c: #FDE3E6;
   --titulo: "Barlow Condensed", "Arial Narrow", sans-serif;
   --fonte: "Montserrat", system-ui, -apple-system, sans-serif;
@@ -273,7 +273,7 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .titulo-aba { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 18px; }
 
 /* login */
-.entrada { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: calc(24px + var(--safe-t)) 20px calc(24px + var(--safe-b)); background: linear-gradient(160deg, #FFE3F5 0%, #F4F6F5 45%, #FFF1C4 100%); }
+.entrada { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: calc(24px + var(--safe-t)) 20px calc(24px + var(--safe-b)); background: linear-gradient(160deg, #FFE3F5 0%, #E4E8EB 45%, #FFF1C4 100%); }
 .entrada-caixa { width: 100%; max-width: 400px; text-align: center; }
 .entrada-caixa .hex { margin: 0 auto 14px; }
 .entrada-caixa h1 { font-size: 46px; }
@@ -304,9 +304,9 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .md-cad { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: var(--rosa-c); }
 .md-cad.atrasado { background: var(--creme); box-shadow: inset 0 0 0 2px #F2CF4A; }
 .md-cad .btn { flex: none; }
-.md-form { background: #F7F8F7; }
+.md-form { background: #F2F4F6; }
 .dica-md { display: flex; gap: 8px; background: var(--rosa-cc); border-radius: 14px; padding: 12px; font-size: 13px; margin: 4px 0 12px; }
-.md-linha { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #E3E7E5; border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; cursor: text; }
+.md-linha { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #C9D0D6; border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; cursor: text; }
 .md-txt { flex: 1; min-width: 0; }
 .md-txt b { display: block; font-size: 15px; }
 .md-txt small { color: var(--muted); font-size: 12.5px; }
@@ -330,25 +330,25 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .nav .badge[hidden] { display: none; }
 
 /* ===== Tema: grafite, verde-limão, cinza-gelo, branco e verde acinzentado ===== */
-:focus-visible { outline-color: #64716B; }
-.card { box-shadow: 0 1px 2px rgba(32,37,43,.05); }
+:focus-visible { outline-color: #4D4D4D; }
+.card { box-shadow: 0 1px 2px rgba(26,26,26,.06); }
 /* Quadros escuros (como o exemplo): progresso da semana, medalha e nível */
 .card.rosa, .grad, .grad2 { background: var(--tx); color: #fff; }
-.grad2 { background: #2B3138; }
-.card.rosa p, .grad .rot, .grad2 .rot, .grad .muted, .grad2 .muted, .grad .pequeno, .grad2 .pequeno { color: #B3BDB8; }
+.grad2 { background: #262626; }
+.card.rosa p, .grad .rot, .grad2 .rot, .grad .muted, .grad2 .muted, .grad .pequeno, .grad2 .pequeno { color: #C9D0D6; }
 .grad b, .grad2 b { color: #fff; }
 .grad .pequeno b, .grad2 .pequeno b { color: var(--rosa); }
-.pilula { background: rgba(184,243,74,.14); color: var(--rosa); }
+.pilula { background: rgba(211,255,1,.16); color: var(--rosa); }
 .semana::before { background: rgba(255,255,255,.18); }
-.dia { color: #B3BDB8; }
-.bola { background: #2F363E; color: #fff; }
+.dia { color: #C9D0D6; }
+.bola { background: #2A2A2A; color: #fff; }
 .bola.feito { background: var(--rosa); color: var(--tx); }
-.bola.falta { background: #3A424A; color: #8E9A94; }
+.bola.falta { background: #4D4D4D; color: #8A8A8A; }
 .bola.hoje { box-shadow: 0 0 0 3px var(--rosa); }
 .conquista .seta { color: var(--rosa); }
-.barra { background: #E3E7E5; }
+.barra { background: #C9D0D6; }
 .barra i { background: var(--rosa); }
-.grad .barra, .grad2 .barra, .card.rosa .barra { background: #3A424A; }
+.grad .barra, .grad2 .barra, .card.rosa .barra { background: #4D4D4D; }
 .stat { background: #fff; }
 .stat .emo { background: var(--bg); }
 /* Botões: importantes em verde-limão */
@@ -359,9 +359,9 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .chip-hoje { background: var(--tx); color: var(--rosa); }
 .mod[aria-pressed="true"] { background: var(--rosa-c); border-color: var(--tx); }
 /* Lista de treinos */
-.linha-treino.rosa { background: #E4F7C5; }
+.linha-treino.rosa { background: #F0FFB0; }
 .linha-treino.azul { background: #FFFFFF; }
-.linha-treino.amarelo { background: #E8ECEA; }
+.linha-treino.amarelo { background: #D5DBE0; }
 .linha-treino .emo { background: var(--bg); }
 .linha-treino.azul .emo { background: var(--bg); }
 /* Exercício feito = verde-limão */
@@ -380,12 +380,12 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .nav button[aria-selected="true"]::before { background: var(--rosa); }
 .nav button[aria-selected="true"] span, .nav button[aria-selected="true"] svg { color: var(--tx); }
 /* Entrada (login) e espera */
-.entrada { background: linear-gradient(160deg, #E4F7C5 0%, #F4F6F5 50%, #FFFFFF 100%); }
+.entrada { background: linear-gradient(160deg, #F0FFB0 0%, #E4E8EB 50%, #FFFFFF 100%); }
 /* Avatar */
 .avatar { border-color: var(--rosa); background: var(--rosa-c); }
 /* Medidas */
 .md-cad { background: var(--tx); color: #fff; }
-.md-cad .pequeno { color: #C9D1CD; }
+.md-cad .pequeno { color: #C9D0D6; }
 .md-cad .btn.prim { background: var(--rosa); color: var(--tx); }
 .md-cad.atrasado { background: var(--tx); box-shadow: inset 0 0 0 2px #F2CF4A; }
 .md-cad.atrasado .pequeno b { color: #F2CF4A; }
@@ -393,12 +393,12 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .md-stats > div { background: var(--bg); }
 .tabela.cmp td.desce { color: #3E7D0E; }
 /* Treinos do ano (Evolução) */
-.card.azul { background: #2B3138; color: #fff; }
-.card.azul .muted, .card.azul p { color: #B3BDB8; }
+.card.azul { background: #262626; color: #fff; }
+.card.azul .muted, .card.azul p { color: #C9D0D6; }
 .card.azul b { color: #fff; }
-.card.azul .barra { background: #3A424A; }
+.card.azul .barra { background: #4D4D4D; }
 /* Fotos */
-.pasta { box-shadow: 0 1px 2px rgba(32,37,43,.05); }
+.pasta { box-shadow: 0 1px 2px rgba(26,26,26,.06); }
 .foto.sel { box-shadow: 0 0 0 4px var(--rosa); }
 /* Meta de peso */
 .peso-atual { font-family: var(--titulo); font-size: 30px; font-weight: 700; margin: 2px 0 0; }
@@ -406,79 +406,79 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .btn { background: var(--off); }
 .meta-ok .emo { font-size: 40px; }
 /* ===== Tema escuro (estilo das referências: preto, cinza-escuro, blocos verde-limão e branco) ===== */
-body.escuro { --tx: #F4F6F5; --muted: #9AA6A0; --bg: #121412; --off: #2A2F2C; --bege: #1E2220; --bege-e: #343A36; --linha: #2F3531;
-  --creme: #1E2220; --creme-c: #242926; --rosa-c: #2C3A16; --rosa-cc: #232D14; --azul-c: #1E2220; --azul-cc: #242926; --verm-c: #3B2224; --verm: #FF8A8A; --verde: #B8F34A;
+body.escuro { --tx: #E4E8EB; --muted: #C9D0D6; --bg: #111111; --off: #2A2A2A; --bege: #1A1A1A; --bege-e: #4D4D4D; --linha: #333333;
+  --creme: #1A1A1A; --creme-c: #222222; --rosa-c: #33380A; --rosa-cc: #26290A; --azul-c: #1A1A1A; --azul-cc: #222222; --verm-c: #3B2224; --verm: #FF8A8A; --verde: #D3FF01;
   --r: 28px; }
 body.escuro .pagina { padding-bottom: calc(var(--nav) + 56px + var(--safe-b)); }
 /* Cartões cinza-escuro */
 body.escuro .card, body.escuro .stat, body.escuro .pasta, body.escuro .ex, body.escuro .md-linha, body.escuro .modal,
 body.escuro .entrada-caixa form, body.escuro #espera .entrada-caixa > div, body.escuro .colecao > div, body.escuro .voltar,
-body.escuro .linha-treino, body.escuro .grad2, body.escuro .card.rosa { background: #1E2220 !important; color: var(--tx); box-shadow: none; }
-body.escuro .md-stats > div, body.escuro .stat .emo, body.escuro .linha-treino .emo, body.escuro .video, body.escuro .ex .carga input { background: #2A2F2C; }
+body.escuro .linha-treino, body.escuro .grad2, body.escuro .card.rosa { background: #1A1A1A !important; color: var(--tx); box-shadow: none; }
+body.escuro .md-stats > div, body.escuro .stat .emo, body.escuro .linha-treino .emo, body.escuro .video, body.escuro .ex .carga input { background: #2A2A2A; }
 /* Blocos verde-limão com texto escuro: medalha, treinos do ano, treino de hoje, cadastrar medida, 1º cartão do trio */
 body.escuro .grad, body.escuro .card.azul, body.escuro .linha-treino.hoje, body.escuro .md-cad, body.escuro .stat:first-child {
-  background: #B8F34A !important; color: #121412 !important; }
-body.escuro .grad *, body.escuro .card.azul *, body.escuro .linha-treino.hoje *, body.escuro .md-cad *, body.escuro .stat:first-child * { color: #121412 !important; }
-body.escuro .grad .barra, body.escuro .card.azul .barra { background: rgba(18,20,18,.18); }
-body.escuro .grad .barra i, body.escuro .card.azul .barra i { background: #121412; }
-body.escuro .grad .seta { color: #121412; }
+  background: #D3FF01 !important; color: #111111 !important; }
+body.escuro .grad *, body.escuro .card.azul *, body.escuro .linha-treino.hoje *, body.escuro .md-cad *, body.escuro .stat:first-child * { color: #111111 !important; }
+body.escuro .grad .barra, body.escuro .card.azul .barra { background: rgba(17,17,17,.18); }
+body.escuro .grad .barra i, body.escuro .card.azul .barra i { background: #111111; }
+body.escuro .grad .seta { color: #111111; }
 body.escuro .linha-treino.hoje .emo, body.escuro .stat:first-child .emo { background: rgba(255,255,255,.55); }
-body.escuro .linha-treino.hoje .chip-hoje { background: #121412; color: #B8F34A !important; }
-body.escuro .md-cad .btn.prim { background: #121412; color: #B8F34A !important; }
-body.escuro .md-cad.atrasado { box-shadow: inset 0 0 0 3px #121412; }
+body.escuro .linha-treino.hoje .chip-hoje { background: #111111; color: #D3FF01 !important; }
+body.escuro .md-cad .btn.prim { background: #111111; color: #D3FF01 !important; }
+body.escuro .md-cad.atrasado { box-shadow: inset 0 0 0 3px #111111; }
 /* Treino feito: cartão branco */
-body.escuro .linha-treino.feito { background: #FFFFFF !important; color: #121412; }
-body.escuro .linha-treino.feito * { color: #121412; }
-body.escuro .linha-treino.feito .emo { background: #EEF1EF; }
-body.escuro .linha-treino.feito .chip-ok { background: #B8F34A !important; color: #121412; }
+body.escuro .linha-treino.feito { background: #FFFFFF !important; color: #111111; }
+body.escuro .linha-treino.feito * { color: #111111; }
+body.escuro .linha-treino.feito .emo { background: #D5DBE0; }
+body.escuro .linha-treino.feito .chip-ok { background: #D3FF01 !important; color: #111111; }
 /* Semana: dias em pílulas, hoje em verde-limão */
 body.escuro .semana::before { display: none; }
-body.escuro .bola { background: #2A2F2C; color: #F4F6F5; border-radius: 99px; width: 42px; height: 54px; }
-body.escuro .bola.falta { background: #2A2F2C; color: #6F7A74; }
-body.escuro .bola.feito { background: #2A2F2C; color: #B8F34A; }
-body.escuro .bola.hoje { background: #B8F34A; color: #121412; box-shadow: none; }
-body.escuro .pilula { background: #B8F34A; color: #121412; }
+body.escuro .bola { background: #2A2A2A; color: #E4E8EB; border-radius: 99px; width: 42px; height: 54px; }
+body.escuro .bola.falta { background: #2A2A2A; color: #8A8A8A; }
+body.escuro .bola.feito { background: #2A2A2A; color: #D3FF01; }
+body.escuro .bola.hoje { background: #D3FF01; color: #111111; box-shadow: none; }
+body.escuro .pilula { background: #D3FF01; color: #111111; }
 /* Botões */
-body.escuro .btn { background: #2A2F2C; color: var(--tx); }
-body.escuro .btn.prim, body.escuro .btn.rosa { background: #B8F34A; color: #121412; }
-body.escuro .btn.azul { background: #FFFFFF; color: #121412; }
-body.escuro .chip { background: #2A2F2C; }
-body.escuro .chip[aria-pressed="true"], body.escuro .chip.rosa[aria-pressed="true"] { background: #B8F34A; color: #121412; }
-body.escuro .chip-hoje { background: #B8F34A; color: #121412; }
-body.escuro .mod { background: #2A2F2C; }
-body.escuro .mod[aria-pressed="true"] { background: #2C3A16; border-color: #B8F34A; }
-body.escuro .input { background: #2A2F2C; }
-body.escuro .input:focus { background: #1E2220; border-color: #B8F34A; }
+body.escuro .btn { background: #2A2A2A; color: var(--tx); }
+body.escuro .btn.prim, body.escuro .btn.rosa { background: #D3FF01; color: #111111; }
+body.escuro .btn.azul { background: #FFFFFF; color: #111111; }
+body.escuro .chip { background: #2A2A2A; }
+body.escuro .chip[aria-pressed="true"], body.escuro .chip.rosa[aria-pressed="true"] { background: #D3FF01; color: #111111; }
+body.escuro .chip-hoje { background: #D3FF01; color: #111111; }
+body.escuro .mod { background: #2A2A2A; }
+body.escuro .mod[aria-pressed="true"] { background: #33380A; border-color: #D3FF01; }
+body.escuro .input { background: #2A2A2A; }
+body.escuro .input:focus { background: #1A1A1A; border-color: #D3FF01; }
 /* Exercícios e calendário */
-body.escuro .caixa span { border-color: #6F7A74; }
-body.escuro .caixa input:checked + span { background: #B8F34A; border-color: #B8F34A; color: #121412; }
-body.escuro .ex.ok { background: #232D14 !important; }
-body.escuro .cal button { background: #2A2F2C; }
-body.escuro .cal button.treinou { background: #B8F34A; color: #121412; }
-body.escuro .cal button.hoje { box-shadow: inset 0 0 0 3px #F4F6F5; }
+body.escuro .caixa span { border-color: #8A8A8A; }
+body.escuro .caixa input:checked + span { background: #D3FF01; border-color: #D3FF01; color: #111111; }
+body.escuro .ex.ok { background: #26290A !important; }
+body.escuro .cal button { background: #2A2A2A; }
+body.escuro .cal button.treinou { background: #D3FF01; color: #111111; }
+body.escuro .cal button.hoje { box-shadow: inset 0 0 0 3px #E4E8EB; }
 /* Navegação branca e flutuante, aba ativa em círculo verde-limão */
 body.escuro .nav { left: 12px; right: 12px; bottom: calc(10px + var(--safe-b)); padding-bottom: 0; border: 0; border-radius: 30px; background: #FFFFFF;
   box-shadow: 0 10px 30px rgba(0,0,0,.45); max-width: 560px; margin: 0 auto; }
-body.escuro .nav button { color: #5B6660; }
+body.escuro .nav button { color: #4D4D4D; }
 body.escuro .nav button svg { width: 40px; height: 40px; padding: 8px; border-radius: 50%; }
-body.escuro .nav button[aria-selected="true"] { color: #121412; }
-body.escuro .nav button[aria-selected="true"] svg { background: #B8F34A; color: #121412; }
+body.escuro .nav button[aria-selected="true"] { color: #111111; }
+body.escuro .nav button[aria-selected="true"] svg { background: #D3FF01; color: #111111; }
 body.escuro .nav button[aria-selected="true"]::before { display: none; }
 body.escuro .aviso { bottom: calc(var(--nav) + 30px + var(--safe-b)); }
 /* Outros */
-body.escuro .aviso div { background: #F4F6F5; color: #121412; }
-body.escuro .hex > div { color: #121412; }
-body.escuro .foto span { color: #121412; }
-body.escuro svg.grafico text { fill: #F4F6F5; }
-body.escuro svg.grafico circle { fill: #B8F34A; }
-body.escuro .entrada { background: #121412; }
-body.escuro .avatar { background: #2C3A16; }
-body.escuro .festa { background: #121412; }
-body.escuro .dica-md { background: #232D14; }
+body.escuro .aviso div { background: #E4E8EB; color: #111111; }
+body.escuro .hex > div { color: #111111; }
+body.escuro .foto span { color: #111111; }
+body.escuro svg.grafico text { fill: #E4E8EB; }
+body.escuro svg.grafico circle { fill: #D3FF01; }
+body.escuro .entrada { background: #111111; }
+body.escuro .avatar { background: #33380A; }
+body.escuro .festa { background: #111111; }
+body.escuro .dica-md { background: #26290A; }
 /* Trio embaixo do progresso: cartões brancos */
-body.escuro .stat, body.escuro .stat:first-child { background: #FFFFFF !important; color: #121412 !important; }
-body.escuro .stat *, body.escuro .stat:first-child * { color: #121412 !important; }
-body.escuro .stat .emo, body.escuro .stat:first-child .emo { background: #EEF1EF; }
+body.escuro .stat, body.escuro .stat:first-child { background: #FFFFFF !important; color: #111111 !important; }
+body.escuro .stat *, body.escuro .stat:first-child * { color: #111111 !important; }
+body.escuro .stat .emo, body.escuro .stat:first-child .emo { background: #D5DBE0; }
 </style>
 </head>
 <body>
@@ -488,7 +488,7 @@ body.escuro .stat .emo, body.escuro .stat:first-child .emo { background: #EEF1EF
 <!-- Entrada (login) -->
 <div id="entrada" class="entrada" hidden>
   <div class="entrada-caixa">
-    <div class="hex grande" style="--h1:#E4F7C5;--h2:#B8F34A" aria-hidden="true"><div>🏋️‍♀️</div></div>
+    <div class="hex grande" style="--h1:#F0FFB0;--h2:#D3FF01" aria-hidden="true"><div>🏋️‍♀️</div></div>
     <h1>Central de treino</h1>
     <p class="muted">Seus treinos, medidas e conquistas num lugar só.</p>
     <form id="form-entrar" novalidate>
@@ -1179,7 +1179,7 @@ function celebrar(fila, c) {
   if (item.tipo === "meta") {
     const mp = item.m;
     corpo = `<p class="emo" aria-hidden="true">🎉</p><h1>Parabéns${primeiroNome() ? `, ${esc(primeiroNome())}` : ""}!</h1><p>Meta atingida!</p>
-      <div class="hex grande" style="--h1:#E4F7C5;--h2:#B8F34A" aria-hidden="true"><div>🎯</div></div>
+      <div class="hex grande" style="--h1:#F0FFB0;--h2:#D3FF01" aria-hidden="true"><div>🎯</div></div>
       <h3>Você chegou a ${num(mp.at)} kg</h3><p>Sua meta era ${num(mp.meta)} kg${mp.ini != null ? `, e você começou em ${num(mp.ini)} kg` : ""}. Que orgulho!</p>
       <p class="pequeno">Na aba Evolução você pode criar uma nova meta.</p>`;
   } else if (item.tipo === "med") {
@@ -1194,7 +1194,7 @@ function celebrar(fila, c) {
       <p><b>${num(c.xp, 0)} XP em ${c.ano}</b>${nvProx ? ` · faltam ${num(nvProx.xp - c.xp, 0)} XP para o nível ${c.nivel + 1}` : ""}</p>`;
   }
   f.innerHTML = `<div class="conteudo">${corpo}<button class="btn rosa" id="festa-ok">Continuar</button></div>`;
-  const cores = ["#B8F34A", "#20252B", "#64716B", "#F2CF4A", "#DDE3E0"];
+  const cores = ["#D3FF01", "#1A1A1A", "#4D4D4D", "#F2CF4A", "#C9D0D6"];
   for (let i = 0; i < 70; i++) {
     const s = document.createElement("span");
     s.className = "confete";
@@ -1289,18 +1289,18 @@ function figurinha(tipo) {
   const r = 64;
   g.beginPath();
   g.moveTo(r, 0); g.arcTo(W, 0, W, H, r); g.arcTo(W, H, 0, H, r); g.arcTo(0, H, 0, 0, r); g.arcTo(0, 0, W, 0, r); g.closePath();
-  g.fillStyle = "#F4F6F5"; g.fill();
+  g.fillStyle = "#E4E8EB"; g.fill();
   g.beginPath(); g.arc(W / 2, 130, 70, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill();
   g.textAlign = "center"; g.textBaseline = "middle";
   g.font = "76px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
   g.fillText(d.emo, W / 2, 136);
-  g.fillStyle = "#20252B";
+  g.fillStyle = "#1A1A1A";
   g.font = "600 40px Montserrat, sans-serif";
   g.fillText(d.tit, W / 2, 262);
   g.font = "700 150px 'Barlow Condensed', sans-serif";
   g.fillText(d.val, W / 2, 380);
   if (d.sub) { g.font = "600 32px Montserrat, sans-serif"; g.fillText(d.sub, W / 2, 500); }
-  g.font = "600 26px Montserrat, sans-serif"; g.fillStyle = "#64716B";
+  g.font = "600 26px Montserrat, sans-serif"; g.fillStyle = "#4D4D4D";
   g.fillText("Central de treino", W / 2, d.sub ? 565 : 520);
 
   const blob = new Promise((res) => cv.toBlob(res, "image/png"));
@@ -1367,7 +1367,7 @@ function boneco(sexo, vals = null) {
   const F = FIG[sexo] || FIG.f;
   const W = 360, k = 0.5, H = 1000 * k + 10, iw = F.w * k, ix = (W - iw) / 2, iy = 5;
   const bw = 90;
-  const fonte = `font-family="Montserrat, sans-serif" text-anchor="middle" fill="#20252B"`;
+  const fonte = `font-family="Montserrat, sans-serif" text-anchor="middle" fill="#1A1A1A"`;
   const marcas = Object.entries(F.med).map(([key, [y, x1, x2]]) => {
     const [lado, nome, sub] = ETIQ[key];
     const bh = vals ? 38 : sub ? 34 : 26;
@@ -1385,18 +1385,18 @@ function boneco(sexo, vals = null) {
       : sub ? `<text x="${mx}" y="${by + 14}" font-size="11.5" font-weight="700" ${fonte}>${nome}</text><text x="${mx}" y="${by + 27}" font-size="10" font-weight="500" ${fonte}>${sub}</text>`
       : `<text x="${mx}" y="${by + 17}" font-size="11.5" font-weight="700" ${fonte}>${nome}</text>`;
     return `<g>
-      <line x1="${X1}" y1="${Y}" x2="${X2}" y2="${Y}" stroke="#20252B" stroke-opacity=".35" stroke-width="3.6" stroke-linecap="round"/>
+      <line x1="${X1}" y1="${Y}" x2="${X2}" y2="${Y}" stroke="#1A1A1A" stroke-opacity=".35" stroke-width="3.6" stroke-linecap="round"/>
       <line x1="${X1}" y1="${Y}" x2="${X2}" y2="${Y}" stroke="#fff" stroke-width="2" stroke-dasharray="5 3.5"/>
-      <polyline points="${borda},${cy} ${borda + (lado === "e" ? 8 : -8)},${cy} ${px},${Y}" fill="none" stroke="#8DBF2E" stroke-width="1.5"/>
-      <circle cx="${px}" cy="${Y}" r="4" fill="#fff" stroke="#7FB321" stroke-width="1.8"/>
-      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10" fill="${vals && !tem ? "#EEF1EF" : "#DDF5B0"}"/>
+      <polyline points="${borda},${cy} ${borda + (lado === "e" ? 8 : -8)},${cy} ${px},${Y}" fill="none" stroke="#A6C800" stroke-width="1.5"/>
+      <circle cx="${px}" cy="${Y}" r="4" fill="#fff" stroke="#94B300" stroke-width="1.8"/>
+      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10" fill="${vals && !tem ? "#D5DBE0" : "#F0FFB0"}"/>
       ${texto}
     </g>`;
   }).join("");
   const desc = vals ? `Corpo com as medidas: ${Object.keys(F.med).map((key) => `${nomeCampo(key)} ${vals[key] != null ? num(vals[key]) + " cm" : "sem medida"}`).join(", ")}`
     : "Foto do corpo mostrando onde medir tórax, cintura, abdômen, quadril, braços, coxas e panturrilhas";
   return `<svg class="boneco" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}">
-    <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="20" fill="#fff" stroke="#E3E7E5"/>
+    <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="20" fill="#fff" stroke="#C9D0D6"/>
     <image href="${F.img}" x="${ix}" y="${iy}" width="${iw}" height="${1000 * k}" preserveAspectRatio="none"/>${marcas}</svg>`;
 }
 
@@ -1621,12 +1621,12 @@ function grafico(campo) {
   const u = CAMPOS.find((c) => c[0] === campo)[2];
   const dif = vs[vs.length - 1] - vs[0];
   return `<svg class="grafico" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolução: de ${num(vs[0])} para ${num(vs[vs.length - 1])} ${u}" style="margin-top:12px">
-      <polyline fill="none" stroke="#7FB321" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p, i) => `${X(i)},${Y(p[campo])}`).join(" ")}"/>
-      ${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p[campo])}" r="5" fill="#20252B"/>`).join("")}
-      <text x="${X(0)}" y="${Y(vs[0]) - 10}" font-size="13" font-weight="700" fill="#20252B" text-anchor="start">${num(vs[0])}</text>
-      <text x="${X(pts.length - 1)}" y="${Y(vs[vs.length - 1]) - 10}" font-size="13" font-weight="700" fill="#20252B" text-anchor="end">${num(vs[vs.length - 1])}</text>
-      <text x="${pl}" y="${H - 6}" font-size="11.5" fill="#64716B">${dataBR(pts[0].data)}</text>
-      <text x="${W - pr}" y="${H - 6}" font-size="11.5" fill="#64716B" text-anchor="end">${dataBR(pts[pts.length - 1].data)}</text>
+      <polyline fill="none" stroke="#94B300" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p, i) => `${X(i)},${Y(p[campo])}`).join(" ")}"/>
+      ${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p[campo])}" r="5" fill="#1A1A1A"/>`).join("")}
+      <text x="${X(0)}" y="${Y(vs[0]) - 10}" font-size="13" font-weight="700" fill="#1A1A1A" text-anchor="start">${num(vs[0])}</text>
+      <text x="${X(pts.length - 1)}" y="${Y(vs[vs.length - 1]) - 10}" font-size="13" font-weight="700" fill="#1A1A1A" text-anchor="end">${num(vs[vs.length - 1])}</text>
+      <text x="${pl}" y="${H - 6}" font-size="11.5" fill="#4D4D4D">${dataBR(pts[0].data)}</text>
+      <text x="${W - pr}" y="${H - 6}" font-size="11.5" fill="#4D4D4D" text-anchor="end">${dataBR(pts[pts.length - 1].data)}</text>
     </svg>
     <p class="pequeno" style="margin-top:4px">Variação: <b>${dif > 0 ? "+" : dif < 0 ? "−" : ""}${num(Math.abs(dif))} ${u}</b> desde o primeiro registro.</p>`;
 }
@@ -2181,7 +2181,7 @@ function irPara(nova) {
 function aplicarTema() {
   const escuro = cfg("tema") === "escuro";
   document.body.classList.toggle("escuro", escuro);
-  $('meta[name="theme-color"]')?.setAttribute("content", escuro ? "#20252B" : "#F4F6F5");
+  $('meta[name="theme-color"]')?.setAttribute("content", escuro ? "#1A1A1A" : "#E4E8EB");
   try { localStorage.setItem("central_treino_tema", escuro ? "escuro" : "claro"); } catch {}
 }
 try { if (localStorage.getItem("central_treino_tema") === "escuro") document.body.classList.add("escuro"); } catch {}
