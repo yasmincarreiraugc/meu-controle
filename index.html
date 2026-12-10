@@ -125,7 +125,9 @@ p { margin: 0; }
 .btn:disabled { opacity: .5; cursor: default; }
 .label { display: block; font-size: 13px; font-weight: 700; margin: 14px 0 6px; }
 .label small { font-weight: 500; color: var(--muted); }
-.input { width: 100%; min-height: 48px; border: 2px solid transparent; background: var(--off); border-radius: var(--r-sm); padding: 10px 14px; font-size: 16px; outline: none; }
+.input { width: 100%; max-width: 100%; min-width: 0; display: block; min-height: 48px; border: 2px solid transparent; background: var(--off); border-radius: var(--r-sm); padding: 10px 14px; font-size: 16px; outline: none; }
+input[type="date"].input { -webkit-appearance: none; appearance: none; text-align: left; }
+input[type="date"].input::-webkit-date-and-time-value { text-align: left; }
 .input:focus { border-color: var(--tx); background: #fff; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .acoes { display: flex; gap: 10px; margin-top: 20px; }
@@ -293,6 +295,8 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .perfil-topo { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; margin: 4px 0 20px; }
 .perfil-topo .avatar { width: 116px; height: 116px; font-size: 50px; }
 .item-cfg { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--linha); }
+.item-cfg > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.item-cfg > .btn { flex: none; }
 .item-cfg:first-of-type { border-top: 0; }
 .item-cfg span { color: var(--muted); font-size: 13px; display: block; }
 .item-cfg .status-nuvem, .status-nuvem { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
@@ -1863,7 +1867,7 @@ const conta = {
     const faz = () => {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), opt.tempo || 25000);
-      return fetch(SB.url + caminho, { ...opt, signal: ctrl.signal, headers: { apikey: SB.key, Authorization: `Bearer ${this.s.access}`, "Content-Type": "application/json", ...(opt.headers || {}) } })
+      return fetch(SB.url + caminho, { ...opt, signal: ctrl.signal, headers: { apikey: SB.key, Authorization: `Bearer ${this.s.access}`, ...(typeof opt.body === "string" ? { "Content-Type": "application/json" } : {}), ...(opt.headers || {}) } })
         .catch((e) => { throw new Error(e.name === "AbortError" ? "tempo esgotado" : `sem conexão (${e.message})`); })
         .finally(() => clearTimeout(t));
     };
@@ -2078,6 +2082,7 @@ function rFotos() {
     if (!arqs.length) return;
     const pose = inp.dataset.addPose;
     const data = $("#ft-data").value || hoje();
+    if (data > hoje()) { aviso("A data da foto não pode ser depois de hoje."); inp.value = ""; return; }
     let ok = 0;
     for (const a of arqs) {
       try {
@@ -2597,7 +2602,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-10f";
+const VERSAO = "2026-12-10g";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
