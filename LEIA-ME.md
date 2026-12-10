@@ -12,3 +12,4 @@ medalhas, níveis, medidas, evolução, fotos e perfil.
 - Fotos no bucket privado `treino-fotos`, só para contas liberadas e na própria pasta.
 - Recuperar senha usa o e-mail padrão do Supabase (só entrega para membros da organização). Para clientes: SMTP próprio.
 - Publicar: commit e push na branch main (GitHub Pages).
+- A cada publicação: trocar `const VERSAO` no index.html (o app aberto mostra "Nova versão disponível") e o `CACHE` do sw.js.
