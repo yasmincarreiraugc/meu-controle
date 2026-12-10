@@ -4,7 +4,7 @@ App de celular de treino: plano de treino de cada pessoa (escrito à mão no app
 medalhas, níveis, medidas, evolução, fotos e perfil.
 
 - Site: https://yasmincarreiraugc.github.io/meu-controle/ (o link antigo central-de-treino.html redireciona).
-- Um arquivo só: `index.html` (mais `sw.js`, `manifest.webmanifest` e ícones). Leitura de foto (Tesseract.js 5.1.1)
+- Um arquivo só: `index.html` (mais `sw.js`, `manifest.webmanifest` e ícones).
 - Banco só do app: Supabase ziqbpdimqmtwctiazeyw (conta do hotmail, separada do painel).
 - Liberação (`sql/02_acessos.sql`): conta nova nasce "pendente"; a administradora (tabela ctl_admins) libera/bloqueia
   na aba Perfil. Uma conta = um aparelho por vez (entrar em outro desconecta o anterior e soma em "trocas").
