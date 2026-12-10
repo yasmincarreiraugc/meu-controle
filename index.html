@@ -515,6 +515,11 @@ body.escuro .grad2 .hex > div, .grad2 .hex > div { color: #1A1A1A !important; }
 .dp-grid button.sel { background: #D3FF01; color: #1A1A1A; }
 .dp-grid button:disabled { opacity: .3; cursor: default; }
 .cal-nav button:disabled { opacity: .3; }
+/* Cadastrar medida: fundo diferente para não confundir com "Minhas medidas" */
+.card.md-form { background: #F4FFC9 !important; box-shadow: inset 0 0 0 2px #D3FF01; }
+body.escuro .card.md-form { background: #262B08 !important; box-shadow: inset 0 0 0 2px #4A5410; }
+.card.md-form .md-linha { background: #FFFFFF; }
+body.escuro .card.md-form .md-linha { background: #1E1E1E !important; }
 .nova-versao .btn { background: #1A1A1A !important; color: #D3FF01 !important; }
 /* Escuro: medalha verde-limão com barra preta */
 body.escuro .grad .barra i { background: #111111; }
@@ -2658,7 +2663,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-10j";
+const VERSAO = "2026-12-10k";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
