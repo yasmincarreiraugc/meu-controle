@@ -1,6 +1,6 @@
 // Service worker mínimo: guarda os arquivos do app pra abrir rápido e
 // permitir "instalar" no celular. Os dados sempre vêm do Supabase.
-const CACHE = "central-treino-v15";
+const CACHE = "central-treino-v16";
 const ARQUIVOS = ["./", "index.html", "manifest.webmanifest", "icone-v2-192.png", "icone-v2-512.png", "corpo-mulher-v2.jpg", "corpo-homem-v2.jpg"];
 
 self.addEventListener("install", (e) => {
@@ -16,7 +16,8 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin || url.searchParams.has("c")) return;
   e.respondWith(
-    fetch(e.request)
+    // "no-cache": sempre confere com o site se tem versão nova (sem esperar os 10 min de cache).
+    fetch(e.request.url, { cache: "no-cache" })
       .then((r) => { const copia = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copia)); return r; })
       .catch(() => caches.match(e.request))
   );

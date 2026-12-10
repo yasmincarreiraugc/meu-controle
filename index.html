@@ -1898,7 +1898,12 @@ const nuvem = {
       if (remoto && remoto.reg) { S = mesclar(S, remoto); gravarLocal(); }
       // Primeiro os dados (treinos, medidas, metas), depois as fotos:
       // uma foto com problema não impede o resto de ser salvo.
-      await conta.rpc("ctl_salvar_estado", { p_aparelho: APARELHO, p_estado: S });
+      // Só envia se algo mudou (economiza internet nas buscas automáticas).
+      const agoraJson = JSON.stringify(S);
+      if (agoraJson !== this.salvo && agoraJson !== JSON.stringify(remoto || null)) {
+        await conta.rpc("ctl_salvar_estado", { p_aparelho: APARELHO, p_estado: S });
+      }
+      this.salvo = agoraJson;
       this.ult = new Date();
       let erroFoto = null;
       try {
@@ -2509,7 +2514,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-10b";
+const VERSAO = "2026-12-10c";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
