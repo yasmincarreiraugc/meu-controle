@@ -405,31 +405,76 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .meta-ok { text-align: center; padding: 6px 0 2px; }
 .btn { background: var(--off); }
 .meta-ok .emo { font-size: 40px; }
-/* ===== Tema escuro (fundo grafite) ===== */
-body.escuro { --tx: #F4F6F5; --muted: #9AA6A0; --bg: #20252B; --off: #353C44; --bege: #2B3138; --bege-e: #3A424A; --linha: #3A424A;
-  --creme: #2B3138; --creme-c: #30373F; --rosa-c: #33401F; --rosa-cc: #2A331E; --azul-c: #2B3138; --azul-cc: #30373F; --verm-c: #4A2A2E; --verm: #FF8A8A; --verde: #B8F34A; }
-body.escuro .card, body.escuro .stat, body.escuro .pasta, body.escuro .ex, body.escuro .linha-treino.azul, body.escuro .md-linha,
-body.escuro .modal, body.escuro .nav, body.escuro .entrada-caixa form, body.escuro #espera .entrada-caixa > div, body.escuro .colecao > div,
-body.escuro .voltar, body.escuro .chip-ok { background: #2B3138 !important; color: var(--tx); }
-body.escuro .nav { border-top-color: #3A424A; }
-body.escuro .card.rosa, body.escuro .grad, body.escuro .md-cad, body.escuro .card.azul { background: #161A1F !important; }
-body.escuro .grad2 { background: #1B2026 !important; }
-body.escuro .linha-treino.rosa { background: #33401F; }
-body.escuro .linha-treino.amarelo { background: #323940; }
-body.escuro .input:focus { background: #2B3138; }
-body.escuro .btn.prim, body.escuro .btn.rosa, body.escuro .md-cad .btn.prim, body.escuro .chip.rosa[aria-pressed="true"], body.escuro .cal button.treinou,
-body.escuro .bola.feito, body.escuro .caixa input:checked + span, body.escuro .chip-hoje { color: #20252B; }
-body.escuro .chip-hoje { background: #B8F34A; }
-body.escuro .chip[aria-pressed="true"] { background: #F4F6F5; color: #20252B; }
-body.escuro .btn.azul { background: #F4F6F5; color: #20252B; }
-body.escuro .aviso div { background: #F4F6F5; color: #20252B; }
-body.escuro .hex > div { color: #20252B; }
-body.escuro .foto span { color: #20252B; }
+/* ===== Tema escuro (estilo das referências: preto, cinza-escuro, blocos verde-limão e branco) ===== */
+body.escuro { --tx: #F4F6F5; --muted: #9AA6A0; --bg: #121412; --off: #2A2F2C; --bege: #1E2220; --bege-e: #343A36; --linha: #2F3531;
+  --creme: #1E2220; --creme-c: #242926; --rosa-c: #2C3A16; --rosa-cc: #232D14; --azul-c: #1E2220; --azul-cc: #242926; --verm-c: #3B2224; --verm: #FF8A8A; --verde: #B8F34A;
+  --r: 28px; }
+body.escuro .pagina { padding-bottom: calc(var(--nav) + 56px + var(--safe-b)); }
+/* Cartões cinza-escuro */
+body.escuro .card, body.escuro .stat, body.escuro .pasta, body.escuro .ex, body.escuro .md-linha, body.escuro .modal,
+body.escuro .entrada-caixa form, body.escuro #espera .entrada-caixa > div, body.escuro .colecao > div, body.escuro .voltar,
+body.escuro .linha-treino, body.escuro .grad2, body.escuro .card.rosa { background: #1E2220 !important; color: var(--tx); box-shadow: none; }
+body.escuro .md-stats > div, body.escuro .stat .emo, body.escuro .linha-treino .emo, body.escuro .video, body.escuro .ex .carga input { background: #2A2F2C; }
+/* Blocos verde-limão com texto escuro: medalha, treinos do ano, treino de hoje, cadastrar medida, 1º cartão do trio */
+body.escuro .grad, body.escuro .card.azul, body.escuro .linha-treino.hoje, body.escuro .md-cad, body.escuro .stat:first-child {
+  background: #B8F34A !important; color: #121412 !important; }
+body.escuro .grad *, body.escuro .card.azul *, body.escuro .linha-treino.hoje *, body.escuro .md-cad *, body.escuro .stat:first-child * { color: #121412 !important; }
+body.escuro .grad .barra, body.escuro .card.azul .barra { background: rgba(18,20,18,.18); }
+body.escuro .grad .barra i, body.escuro .card.azul .barra i { background: #121412; }
+body.escuro .grad .seta { color: #121412; }
+body.escuro .linha-treino.hoje .emo, body.escuro .stat:first-child .emo { background: rgba(255,255,255,.55); }
+body.escuro .linha-treino.hoje .chip-hoje { background: #121412; color: #B8F34A !important; }
+body.escuro .md-cad .btn.prim { background: #121412; color: #B8F34A !important; }
+body.escuro .md-cad.atrasado { box-shadow: inset 0 0 0 3px #121412; }
+/* Treino feito: cartão branco */
+body.escuro .linha-treino.feito { background: #FFFFFF !important; color: #121412; }
+body.escuro .linha-treino.feito * { color: #121412; }
+body.escuro .linha-treino.feito .emo { background: #EEF1EF; }
+body.escuro .linha-treino.feito .chip-ok { background: #B8F34A !important; color: #121412; }
+/* Semana: dias em pílulas, hoje em verde-limão */
+body.escuro .semana::before { display: none; }
+body.escuro .bola { background: #2A2F2C; color: #F4F6F5; border-radius: 99px; width: 42px; height: 54px; }
+body.escuro .bola.falta { background: #2A2F2C; color: #6F7A74; }
+body.escuro .bola.feito { background: #2A2F2C; color: #B8F34A; }
+body.escuro .bola.hoje { background: #B8F34A; color: #121412; box-shadow: none; }
+body.escuro .pilula { background: #B8F34A; color: #121412; }
+/* Botões */
+body.escuro .btn { background: #2A2F2C; color: var(--tx); }
+body.escuro .btn.prim, body.escuro .btn.rosa { background: #B8F34A; color: #121412; }
+body.escuro .btn.azul { background: #FFFFFF; color: #121412; }
+body.escuro .chip { background: #2A2F2C; }
+body.escuro .chip[aria-pressed="true"], body.escuro .chip.rosa[aria-pressed="true"] { background: #B8F34A; color: #121412; }
+body.escuro .chip-hoje { background: #B8F34A; color: #121412; }
+body.escuro .mod { background: #2A2F2C; }
+body.escuro .mod[aria-pressed="true"] { background: #2C3A16; border-color: #B8F34A; }
+body.escuro .input { background: #2A2F2C; }
+body.escuro .input:focus { background: #1E2220; border-color: #B8F34A; }
+/* Exercícios e calendário */
+body.escuro .caixa span { border-color: #6F7A74; }
+body.escuro .caixa input:checked + span { background: #B8F34A; border-color: #B8F34A; color: #121412; }
+body.escuro .ex.ok { background: #232D14 !important; }
+body.escuro .cal button { background: #2A2F2C; }
+body.escuro .cal button.treinou { background: #B8F34A; color: #121412; }
+body.escuro .cal button.hoje { box-shadow: inset 0 0 0 3px #F4F6F5; }
+/* Navegação branca e flutuante, aba ativa em círculo verde-limão */
+body.escuro .nav { left: 12px; right: 12px; bottom: calc(10px + var(--safe-b)); padding-bottom: 0; border: 0; border-radius: 30px; background: #FFFFFF;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45); max-width: 560px; margin: 0 auto; }
+body.escuro .nav button { color: #5B6660; }
+body.escuro .nav button svg { width: 40px; height: 40px; padding: 8px; border-radius: 50%; }
+body.escuro .nav button[aria-selected="true"] { color: #121412; }
+body.escuro .nav button[aria-selected="true"] svg { background: #B8F34A; color: #121412; }
+body.escuro .nav button[aria-selected="true"]::before { display: none; }
+body.escuro .aviso { bottom: calc(var(--nav) + 30px + var(--safe-b)); }
+/* Outros */
+body.escuro .aviso div { background: #F4F6F5; color: #121412; }
+body.escuro .hex > div { color: #121412; }
+body.escuro .foto span { color: #121412; }
 body.escuro svg.grafico text { fill: #F4F6F5; }
 body.escuro svg.grafico circle { fill: #B8F34A; }
-body.escuro .entrada { background: #20252B; }
-body.escuro .mod { background: #353C44; }
-body.escuro .mod[aria-pressed="true"] { background: #33401F; border-color: #B8F34A; }
+body.escuro .entrada { background: #121412; }
+body.escuro .avatar { background: #2C3A16; }
+body.escuro .festa { background: #121412; }
+body.escuro .dica-md { background: #232D14; }
 </style>
 </head>
 <body>
@@ -922,7 +967,7 @@ function rTreino() {
       ${meusTreinos().length ? `<button class="btn peq" data-plano-add>+ Adicionar</button>` : ""}</div>
     ${meusTreinos().length ? meusTreinos().map((t, i) => {
       const feito = feitoNaSemana(t.id);
-      return `<button class="linha-treino ${CORES_LINHA[i % 3]}" data-treino="${t.id}">
+      return `<button class="linha-treino ${CORES_LINHA[i % 3]} ${feito ? "feito" : t.id === hojeId ? "hoje" : ""}" data-treino="${t.id}">
         <span class="emo" aria-hidden="true">${t.emoji}</span>
         <span class="txt"><b>${esc(t.nome)}</b><small>${t.cross ? esc(t.sub || "Atividade livre") : plural((t.ex || []).length, "exercício", "exercícios")}${t.dia != null ? ` · ${DIAS_NOME[t.dia]}` : ""}</small></span>
         ${feito ? `<span class="chip-ok">✓ Feito</span>` : t.id === hojeId ? `<span class="chip-hoje">Hoje</span>` : `<span class="seta" aria-hidden="true">›</span>`}
