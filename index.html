@@ -285,6 +285,33 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .status-nuvem i { width: 10px; height: 10px; border-radius: 50%; background: var(--verde); }
 .status-nuvem i.pendente { background: #E0A100; }
 .status-nuvem i.erro { background: var(--verm); }
+/* medidas com boneco */
+.boneco-box { margin: 10px -8px 4px; }
+.boneco { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; }
+.md-cad { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: var(--rosa-c); }
+.md-cad.atrasado { background: var(--creme); box-shadow: inset 0 0 0 2px #F2CF4A; }
+.md-cad .btn { flex: none; }
+.md-form { background: #FFF6FB; }
+.dica-md { display: flex; gap: 8px; background: var(--rosa-cc); border-radius: 14px; padding: 12px; font-size: 13px; margin: 4px 0 12px; }
+.md-linha { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #F3D9E8; border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; cursor: text; }
+.md-txt { flex: 1; min-width: 0; }
+.md-txt b { display: block; font-size: 15px; }
+.md-txt small { color: var(--muted); font-size: 12.5px; }
+.md-val { display: flex; align-items: center; gap: 6px; flex: none; }
+.md-val .input { width: 84px; text-align: center; font-size: 18px; font-weight: 700; background: var(--off); }
+.md-val em { font-style: normal; color: var(--muted); font-size: 13px; width: 22px; }
+.md-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.md-stats > div { background: var(--off); border-radius: 16px; padding: 10px; text-align: center; }
+.md-stats span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+.md-stats b { display: block; font-family: var(--titulo); font-size: 24px; line-height: 1.1; }
+.md-stats small { font-size: 11px; color: var(--muted); }
+.tabela.cmp { margin-top: 14px; }
+.tabela.cmp th { font-size: 12px; color: var(--muted); text-align: right; padding: 6px 4px; }
+.tabela.cmp th:first-child, .tabela.cmp td:first-child { text-align: left; }
+.tabela.cmp td { text-align: right; font-weight: 600; }
+.tabela.cmp td small { color: var(--muted); font-weight: 500; }
+.tabela.cmp td.desce { color: var(--verde); }
+.tabela.cmp td.sobe { color: var(--muted); }
 .nav button { position: relative; }
 .nav .badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 19px; height: 19px; border-radius: 99px; background: var(--verm); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; }
 .nav .badge[hidden] { display: none; }
@@ -1082,69 +1109,226 @@ function figurinha(tipo) {
 // ABA MEDIDAS
 // =====================================================================
 const CAMPOS = [
-  ["peso", "Peso", "kg", ""], ["cintura", "Cintura", "cm", "parte mais fina"], ["abdomen", "Abdômen", "cm", "na linha do umbigo"],
-  ["quadril", "Quadril", "cm", "parte maior"], ["coxa", "Coxa", "cm", "parte mais grossa"], ["braco", "Braço", "cm", "relaxado"],
-  ["torax", "Tórax/busto", "cm", ""],
+  ["peso", "Peso", "kg", "De manhã, em jejum, se possível"],
+  ["torax", "Tórax", "cm", "Na parte mais larga do peito"],
+  ["cintura", "Cintura", "cm", "Na parte mais fina do abdômen"],
+  ["abdomen", "Abdômen", "cm", "Logo acima do umbigo"],
+  ["quadril", "Quadril", "cm", "Na parte mais larga do quadril"],
+  ["braco", "Braço (esquerdo)", "cm", "No ponto mais largo, relaxado"],
+  ["coxa", "Coxa (esquerda)", "cm", "Na parte mais grossa"],
+  ["panturrilha", "Panturrilha (esquerda)", "cm", "Na parte mais larga"],
 ];
-const DESCER_BOM = ["peso", "cintura", "abdomen", "coxa"];
+const DESCER_BOM = ["peso", "cintura", "abdomen", "coxa", "quadril"];
+const nomeCampo = (k) => CAMPOS.find((c) => c[0] === k)?.[1] || k;
 function imc(peso, alt) {
   if (!peso || !alt) return null;
   const v = peso / (alt / 100) ** 2;
   const cl = v < 18.5 ? "Abaixo do peso" : v < 25 ? "Peso normal" : v < 30 ? "Sobrepeso" : v < 35 ? "Obesidade grau I" : v < 40 ? "Obesidade grau II" : "Obesidade grau III";
   return { v, cl };
 }
-function rMedidas() {
-  const lista = medidas();
-  const ult = [...lista].reverse().find((m) => m.peso);
-  const alt = cfg("altura");
-  const i = imc(ult?.peso, alt);
-  $("#aba-medidas").innerHTML = `
-    <h1>Medidas</h1>
-    <div class="card" style="margin-top:16px">
-      <h3>Novo registro</h3>
-      <label class="label" for="md-data">Data</label>
-      <input class="input" type="date" id="md-data" value="${hoje()}" max="${hoje()}">
-      <div class="grid2">${CAMPOS.map(([k, n, u, d]) => `<div><label class="label" for="md-${k}">${n} (${u})${d ? ` <small>${d}</small>` : ""}</label>
-        <input class="input" id="md-${k}" inputmode="decimal" placeholder="0"></div>`).join("")}</div>
-      <button class="btn prim cheio" id="md-salvar" style="margin-top:18px">Salvar medidas</button>
-      <p class="pequeno muted" style="margin-top:8px">Preencha só o que mediu. O peso atualiza a meta da tela inicial.</p>
-    </div>
-    <div class="card bege">
-      <h3>IMC</h3>
-      <label class="label" for="md-alt">Altura (cm)</label>
-      <input class="input" id="md-alt" inputmode="decimal" value="${alt != null ? String(alt).replace(".", ",") : ""}" placeholder="Ex: 165">
-      <p style="margin-top:12px">${i ? `<b style="font-family:var(--titulo);font-size:30px">${num(i.v)}</b> · ${i.cl}` : "Coloque a altura e registre um peso para ver o IMC."}</p>
-    </div>
-    <h2>Histórico</h2>
-    <div class="card">${lista.length ? [...lista].reverse().map((m) => {
-      const ant = (k) => [...lista].filter((x) => x.data < m.data && x[k] != null).pop()?.[k];
-      return `<div class="hist"><div class="hist-topo"><b>${dataBR(m.data)}</b><button class="x" data-md-apagar="${m.data}" aria-label="Excluir registro de ${dataBR(m.data)}">✕</button></div>
-        <div class="vals">${CAMPOS.filter(([k]) => m[k] != null).map(([k, n, u]) => {
-          const a = ant(k);
-          const dif = a != null ? m[k] - a : null;
-          const cls = dif != null && dif < 0 && DESCER_BOM.includes(k) ? "desce" : "";
-          return `<span>${n}: <b>${num(m[k])} ${u}</b>${dif != null && dif !== 0 ? `<em class="${cls}">${dif > 0 ? "+" : "−"}${num(Math.abs(dif))}</em>` : ""}</span>`;
-        }).join("")}</div></div>`;
-    }).join("") : `<p class="muted">Nenhuma medida ainda. Registre a primeira acima.</p>`}</div>`;
 
-  $("#md-salvar").addEventListener("click", () => {
-    const data = $("#md-data").value || hoje();
-    const vals = {};
-    CAMPOS.forEach(([k]) => { const v = lerNum($(`#md-${k}`).value); if (v != null && v > 0) vals[k] = v; });
-    if (!Object.keys(vals).length) { aviso("Preencha pelo menos uma medida."); return; }
-    const antigo = S.medidas[data] && !S.medidas[data].apagado ? S.medidas[data] : {};
-    S.medidas[data] = { ...antigo, ...vals, ts: agora() };
-    salvar();
-    renderTudo();
-    aviso("Medidas salvas!");
-  });
-  $("#md-alt").addEventListener("change", (e) => {
-    const v = lerNum(e.target.value);
-    setCfg("altura", v && v > 50 ? v : null);
-    salvar();
-    rMedidas();
-  });
-  $$("[data-md-apagar]").forEach((b) => b.addEventListener("click", () => confirmar(`Excluir as medidas de ${dataBR(b.dataset.mdApagar)}?`, () => {
+// ---------- boneco (desenho do corpo com os pontos de medida) ----------
+const FIG = {
+  f: {
+    pele: "#F2C4A8", cabelo: "#5B3A2E", roupa: "#E58AB4", short: "#E58AB4", tenis: "#FFFFFF",
+    cabeca: `<ellipse cx="100" cy="36" rx="19" ry="23"/>`,
+    cabeloSvg: `<path d="M80,36 C78,12 122,8 120,36 C118,22 110,15 100,15 C90,15 82,22 80,36Z"/><path d="M114,22 C130,24 133,48 125,64 C123,50 120,38 111,31Z"/>`,
+    pescoco: `<rect x="93" y="54" width="14" height="18" rx="5"/>`,
+    tronco: "M72,72 Q100,64 128,72 C136,76 138,90 135,104 C132,120 123,138 121,152 C123,168 137,184 139,206 L61,206 C63,184 77,168 79,152 C77,138 68,120 65,104 C62,90 64,76 72,72Z",
+    bracos: ["M130,78 C140,100 146,124 148,150 C150,170 151,186 152,198", "M70,78 C60,100 54,124 52,150 C50,170 49,186 48,198"], largBraco: 14,
+    pernas: ["M100,204 L139,204 C140,250 133,298 127,340 L123,400 L107,400 L105,340 C103,298 101,252 101,212Z", "M100,204 L61,204 C60,250 67,298 73,340 L77,400 L93,400 L95,340 C97,298 99,252 99,212Z"],
+    topo: [86, 44], shortY: [180, 52],
+    med: { torax: [112, 66, 134], cintura: [150, 79, 121], abdomen: [166, 77, 123], quadril: [194, 64, 136], braco: [122, 139, 155], coxa: [252, 102, 137], panturrilha: [330, 105, 128] },
+  },
+  m: {
+    pele: "#E9B898", cabelo: "#3B2A22", roupa: "#BFE6FF", short: "#2A0D16", tenis: "#FFFFFF",
+    cabeca: `<ellipse cx="100" cy="36" rx="19" ry="23"/>`,
+    cabeloSvg: `<path d="M81,32 C79,10 121,8 119,32 C116,21 108,17 100,17 C92,17 84,21 81,32Z"/>`,
+    pescoco: `<rect x="91" y="54" width="18" height="18" rx="5"/>`,
+    tronco: "M60,74 Q100,64 140,74 C148,80 146,98 142,116 C138,134 128,148 127,164 C128,180 132,192 132,206 L68,206 C68,192 72,180 73,164 C72,148 62,134 58,116 C54,98 52,80 60,74Z",
+    bracos: ["M140,80 C150,104 155,128 157,152 C159,172 160,186 160,198", "M60,80 C50,104 45,128 43,152 C41,172 40,186 40,198"], largBraco: 17,
+    pernas: ["M100,204 L132,204 C134,250 131,298 127,340 L124,400 L105,400 L104,340 C102,298 101,252 101,212Z", "M100,204 L68,204 C66,250 69,298 73,340 L76,400 L95,400 L96,340 C98,298 99,252 99,212Z"],
+    topo: [66, 92], shortY: [184, 58],
+    med: { torax: [108, 57, 143], cintura: [150, 72, 128], abdomen: [168, 73, 127], quadril: [196, 69, 131], braco: [124, 146, 164], coxa: [252, 102, 132], panturrilha: [330, 104, 128] },
+  },
+};
+// Onde fica cada etiqueta: lado e altura (no desenho).
+const ETIQ = { torax: ["e", 108], cintura: ["e", 162], quadril: ["e", 214], braco: ["d", 116], abdomen: ["d", 170], coxa: ["d", 262], panturrilha: ["d", 342] };
+const ETIQ_NOME = { torax: "Tórax", cintura: "Cintura", abdomen: "Abdômen", quadril: "Quadril", braco: "Braço", coxa: "Coxa", panturrilha: "Panturrilha" };
+let bonecoN = 0;
+function boneco(sexo, vals = null) {
+  const F = FIG[sexo] || FIG.f;
+  const id = `corpo${++bonecoN}`;
+  const dx = 70, dy = 10;
+  const corpo = `<g fill="${F.pele}">${F.cabeca}${F.pescoco}<path d="${F.tronco}"/>${F.pernas.map((p) => `<path d="${p}"/>`).join("")}</g>
+    <g fill="none" stroke="${F.pele}" stroke-width="${F.largBraco}" stroke-linecap="round">${F.bracos.map((p) => `<path d="${p}"/>`).join("")}</g>
+    <g fill="${F.cabelo}">${F.cabeloSvg}</g>
+    <clipPath id="${id}t"><path d="${F.tronco}"/></clipPath>
+    <clipPath id="${id}p"><path d="${F.tronco}"/>${F.pernas.map((p) => `<path d="${p}"/>`).join("")}</clipPath>
+    <rect x="40" y="${F.topo[0]}" width="120" height="${F.topo[1]}" fill="${F.roupa}" clip-path="url(#${id}t)"/>
+    <rect x="40" y="${F.shortY[0]}" width="120" height="${F.shortY[1]}" fill="${F.short}" clip-path="url(#${id}p)"/>
+    <ellipse cx="115" cy="404" rx="12" ry="6" fill="${F.tenis}" stroke="#D9CFC8"/><ellipse cx="85" cy="404" rx="12" ry="6" fill="${F.tenis}" stroke="#D9CFC8"/>`;
+  const marcas = Object.entries(F.med).map(([k, [y, x1, x2]]) => {
+    const [lado, ly] = ETIQ[k];
+    const Y = y + dy, X1 = x1 + dx, X2 = x2 + dx;
+    const w = 84, h = vals ? 40 : 28;
+    const bx = lado === "e" ? 4 : 336 - w, by = ly - h / 2;
+    const ponta = lado === "e" ? X1 : X2, borda = lado === "e" ? bx + w : bx;
+    const v = vals?.[k];
+    const temValor = vals && v != null;
+    return `<g>
+      <line x1="${X1}" y1="${Y}" x2="${X2}" y2="${Y}" stroke="#2A0D16" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <circle cx="${ponta}" cy="${Y}" r="3" fill="#2A0D16"/>
+      <polyline points="${borda},${ly} ${(borda + ponta) / 2},${ly} ${ponta},${Y}" fill="none" stroke="#C9AFB8" stroke-width="1.2"/>
+      <rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="10" fill="${temValor ? "#FFFFFF" : "#FFE3F5"}" stroke="#F3C6E2"/>
+      <text x="${bx + w / 2}" y="${vals ? by + 15 : by + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2A0D16" font-family="Montserrat, sans-serif">${ETIQ_NOME[k]}</text>
+      ${vals ? `<text x="${bx + w / 2}" y="${by + 32}" text-anchor="middle" font-size="13" font-weight="700" fill="${temValor ? "#2A0D16" : "#9A8A90"}" font-family="Montserrat, sans-serif">${temValor ? `${num(v)} cm` : "–"}</text>` : ""}
+    </g>`;
+  }).join("");
+  const desc = vals ? `Corpo com as medidas: ${Object.keys(F.med).map((k) => `${ETIQ_NOME[k]} ${vals[k] != null ? num(vals[k]) + " cm" : "sem medida"}`).join(", ")}` : "Desenho do corpo mostrando onde medir tórax, cintura, abdômen, quadril, braço, coxa e panturrilha";
+  return `<svg class="boneco" viewBox="0 0 340 430" role="img" aria-label="${esc(desc)}"><g transform="translate(${dx},${dy})">${corpo}</g>${marcas}</svg>`;
+}
+
+// ---------- aba ----------
+let mdAberto = false, campoGrafMd = "peso", cmpDe = null, cmpAte = null;
+const diasEntre = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000);
+function valoresAtuais(lista) {
+  const v = {};
+  CAMPOS.forEach(([k]) => { const r = [...lista].reverse().find((m) => m[k] != null); if (r) v[k] = r[k]; });
+  return v;
+}
+function escolherSexo(s) { setCfg("sexo", s); salvar(); renderTudo(); }
+
+function rMedidas() {
+  const sexo = cfg("sexo");
+  const lista = medidas();
+  const ult = lista[lista.length - 1];
+  const dias = ult ? diasEntre(ult.data, hoje()) : null;
+  const alt = cfg("altura");
+  const atual = valoresAtuais(lista);
+  const i = imc(atual.peso, alt);
+  const el = $("#aba-medidas");
+
+  if (!sexo) {
+    el.innerHTML = `<div class="titulo-aba"><h1>Medidas</h1></div>
+      <div class="card creme" style="text-align:center">
+        <h3>Vamos montar o seu boneco</h3>
+        <p style="margin:8px 0 16px">Ele mostra onde medir e as suas medidas no corpo. Para o desenho ficar certo, você é:</p>
+        <div class="grid2" style="gap:12px"><button class="btn rosa" data-sexo="f" style="min-height:64px;font-size:17px">👩 Mulher</button>
+          <button class="btn azul" data-sexo="m" style="min-height:64px;font-size:17px">👨 Homem</button></div>
+        <p class="pequeno muted" style="margin-top:12px">Dá para trocar depois na aba Perfil.</p>
+      </div>`;
+    $$("[data-sexo]", el).forEach((b) => b.addEventListener("click", () => escolherSexo(b.dataset.sexo)));
+    return;
+  }
+
+  const datas = lista.map((m) => m.data);
+  if (!datas.includes(cmpDe)) cmpDe = datas[0] || null;
+  if (!datas.includes(cmpAte)) cmpAte = datas[datas.length - 1] || null;
+  const A = lista.find((m) => m.data === cmpDe), B = lista.find((m) => m.data === cmpAte);
+  const linhaCmp = (nome, a, b, k, casas = 1, un = "") => {
+    const dif = a != null && b != null ? b - a : null;
+    const bom = dif != null && dif < 0 && DESCER_BOM.includes(k);
+    return `<tr><td>${nome}</td><td>${a != null ? num(a, casas) : "–"}</td><td>${b != null ? num(b, casas) : "–"}</td>
+      <td class="${bom ? "desce" : dif ? "sobe" : ""}">${dif == null ? "–" : dif === 0 ? "=" : `${dif < 0 ? "▼" : "▲"} ${num(Math.abs(dif), casas)}${un}`}</td></tr>`;
+  };
+  const rcq = (m) => (m?.cintura && m?.quadril ? m.cintura / m.quadril : null);
+  const aviso15 = dias != null && dias > 15;
+
+  el.innerHTML = `<div class="titulo-aba"><h1>Medidas</h1></div>
+
+    ${mdAberto ? `<div class="card md-form">
+      <div class="prog-topo"><h3>Cadastrar medida</h3><button class="x" id="md-fechar" aria-label="Fechar">✕</button></div>
+      <label class="label" for="md-data">Data da medida</label>
+      <input class="input" type="date" id="md-data" value="${hoje()}" max="${hoje()}">
+      <p class="pequeno muted" style="margin-top:6px">O desenho mostra onde medir. Use fita métrica, fique em pé e com o corpo relaxado.</p>
+      <div class="boneco-box">${boneco(sexo)}</div>
+      <div class="dica-md">💡 <span><b>Dica importante:</b> meça sempre do mesmo lado, no mesmo horário, sem apertar a fita.</span></div>
+      ${CAMPOS.map(([k, n, u, d]) => `<label class="md-linha" for="md-${k}">
+        <span class="md-txt"><b>${n}</b><small>${d}</small></span>
+        <span class="md-val"><input class="input" id="md-${k}" inputmode="decimal" placeholder="0" aria-label="${n} em ${u}"><em>${u}</em></span></label>`).join("")}
+      <label class="md-linha" for="md-alt"><span class="md-txt"><b>Altura</b><small>Só precisa uma vez, para o IMC</small></span>
+        <span class="md-val"><input class="input" id="md-alt" inputmode="decimal" value="${alt != null ? String(alt).replace(".", ",") : ""}" placeholder="0" aria-label="Altura em cm"><em>cm</em></span></label>
+      <p class="pequeno muted" style="margin-top:8px">Preencha só o que mediu. O peso atualiza a meta de peso da tela inicial.</p>
+      <button class="btn rosa cheio" id="md-salvar" style="margin-top:14px;min-height:54px;font-size:16px">Salvar medidas</button>
+      <button class="link" id="md-cancelar" style="display:block;margin:6px auto 0">Cancelar</button>
+    </div>`
+    : `<div class="card md-cad ${aviso15 ? "atrasado" : ""}">
+      <div><h3>Cadastrar medida</h3>
+        <p class="pequeno" style="margin-top:4px">${!ult ? "Registre suas primeiras medidas para acompanhar a evolução." : aviso15 ? `⏰ Sua última medida foi há <b>${dias} dias</b>. Hora de medir de novo!` : `Última medida em ${dataBR(ult.data)}${dias ? `, há ${plural(dias, "dia", "dias")}` : ", hoje"}. A próxima é daqui a ${plural(Math.max(1, 15 - dias), "dia", "dias")}.`}</p></div>
+      <button class="btn prim" id="md-abrir">+ Cadastrar</button>
+    </div>`}
+
+    <div class="card">
+      <h3>Minhas medidas</h3>
+      ${lista.length ? `<div class="md-stats">
+          <div><span>Peso</span><b>${atual.peso != null ? `${num(atual.peso)} kg` : "–"}</b></div>
+          <div><span>IMC</span><b>${i ? num(i.v) : "–"}</b><small>${i ? i.cl : alt ? "falta o peso" : "falta a altura"}</small></div>
+          <div><span>Atualizado</span><b>${dataBR(ult.data).slice(0, 5)}</b><small>${ult.data.slice(0, 4)}</small></div>
+        </div>
+        <div class="boneco-box">${boneco(sexo, atual)}</div>`
+      : `<div class="boneco-box" style="opacity:.55">${boneco(sexo, {})}</div><p class="muted" style="text-align:center">Suas medidas aparecem aqui no corpo depois do primeiro cadastro.</p>`}
+    </div>
+
+    <div class="card">
+      <h3>Comparativo</h3>
+      ${lista.length >= 2 ? `<div class="grid2" style="margin-top:8px">
+          <div><label class="label" for="cmp-de">De</label><select class="input" id="cmp-de">${datas.map((d) => `<option value="${d}" ${d === cmpDe ? "selected" : ""}>${dataBR(d)}</option>`).join("")}</select></div>
+          <div><label class="label" for="cmp-ate">Para</label><select class="input" id="cmp-ate">${datas.map((d) => `<option value="${d}" ${d === cmpAte ? "selected" : ""}>${dataBR(d)}</option>`).join("")}</select></div></div>
+        <table class="tabela cmp"><thead><tr><th>Medida</th><th>${dataBR(cmpDe).slice(0, 5)}</th><th>${dataBR(cmpAte).slice(0, 5)}</th><th>Diferença</th></tr></thead>
+          <tbody>${CAMPOS.map(([k, n, u]) => linhaCmp(`${n.replace(/ \(.+\)/, "")} <small>(${u})</small>`, A?.[k], B?.[k], k)).join("")}
+          ${linhaCmp("Cintura/quadril", rcq(A), rcq(B), "cintura", 2)}</tbody></table>
+        <p class="pequeno muted" style="margin-top:8px">▼ verde: diminuiu onde é bom diminuir.</p>`
+      : `<p class="muted" style="margin-top:8px">O comparativo aparece a partir do segundo cadastro de medidas.</p>`}
+    </div>
+
+    <div class="card">
+      <h3>Gráfico</h3>
+      <div class="chips" role="group" aria-label="Escolher medida" style="margin-top:12px">${CAMPOS.map(([k, n]) => `<button class="chip" data-gmd="${k}" aria-pressed="${k === campoGrafMd}">${n.replace(/ \(.+\)/, "")}</button>`).join("")}</div>
+      ${grafico(campoGrafMd)}
+    </div>
+
+    ${lista.length ? `<h2>Histórico</h2>
+    <div class="card">${[...lista].reverse().map((m) => `<div class="hist"><div class="hist-topo"><b>${dataBR(m.data)}</b>
+        <span style="display:flex;gap:8px"><button class="btn peq" data-md-editar="${m.data}">Editar</button><button class="x" data-md-apagar="${m.data}" aria-label="Excluir registro de ${dataBR(m.data)}">✕</button></span></div>
+        <div class="vals">${CAMPOS.filter(([k]) => m[k] != null).map(([k, n, u]) => `<span>${n.replace(/ \(.+\)/, "")}: <b>${num(m[k])} ${u}</b></span>`).join("")}</div></div>`).join("")}</div>` : ""}`;
+
+  // Abrir, fechar e preencher.
+  const preencher = (data) => {
+    const m = S.medidas[data] && !S.medidas[data].apagado ? S.medidas[data] : {};
+    CAMPOS.forEach(([k]) => { const inp = $(`#md-${k}`, el); if (inp) inp.value = m[k] != null ? String(m[k]).replace(".", ",") : ""; });
+  };
+  $("#md-abrir", el)?.addEventListener("click", () => { mdAberto = true; rMedidas(); $("#md-data", el)?.focus(); });
+  const fechar = () => { mdAberto = false; rMedidas(); };
+  $("#md-fechar", el)?.addEventListener("click", fechar);
+  $("#md-cancelar", el)?.addEventListener("click", fechar);
+  if (mdAberto) {
+    preencher($("#md-data", el).value);
+    $("#md-data", el).addEventListener("change", (e) => preencher(e.target.value));
+    $("#md-salvar", el).addEventListener("click", () => {
+      const data = $("#md-data", el).value || hoje();
+      if (data > hoje()) { aviso("A data não pode ser no futuro."); return; }
+      const vals = {};
+      CAMPOS.forEach(([k]) => { const v = lerNum($(`#md-${k}`, el).value); if (v != null && v > 0) vals[k] = v; });
+      const altv = lerNum($("#md-alt", el).value);
+      if (altv && altv > 50 && altv !== alt) setCfg("altura", altv);
+      if (!Object.keys(vals).length) { if (altv) { salvar(); fechar(); aviso("Altura salva!"); return; } aviso("Preencha pelo menos uma medida."); return; }
+      S.medidas[data] = { ...vals, ts: agora() };
+      salvar();
+      mdAberto = false;
+      renderTudo();
+      aviso("Medidas salvas!");
+    });
+  }
+  $("#cmp-de", el)?.addEventListener("change", (e) => { cmpDe = e.target.value; rMedidas(); });
+  $("#cmp-ate", el)?.addEventListener("change", (e) => { cmpAte = e.target.value; rMedidas(); });
+  $$("[data-gmd]", el).forEach((b) => b.addEventListener("click", () => { campoGrafMd = b.dataset.gmd; rMedidas(); }));
+  $$("[data-md-editar]", el).forEach((b) => b.addEventListener("click", () => {
+    mdAberto = true; rMedidas();
+    $("#md-data", el).value = b.dataset.mdEditar; preencher(b.dataset.mdEditar);
+    window.scrollTo(0, 0);
+  }));
+  $$("[data-md-apagar]", el).forEach((b) => b.addEventListener("click", () => confirmar(`Excluir as medidas de ${dataBR(b.dataset.mdApagar)}?`, () => {
     S.medidas[b.dataset.mdApagar] = { apagado: true, ts: agora() };
     salvar();
     renderTudo();
@@ -1595,6 +1779,13 @@ function rPerfil() {
       <button class="btn prim cheio" type="submit" style="margin-top:14px">Salvar nome</button>
     </form>
     <div class="card">
+      <h3>Boneco das medidas</h3>
+      <p class="pequeno muted" style="margin:4px 0 12px">O desenho do corpo na aba Medidas.</p>
+      <div class="chips" role="group" aria-label="Boneco">
+        <button class="chip rosa" data-pf-sexo="f" aria-pressed="${cfg("sexo") === "f"}">👩 Mulher</button>
+        <button class="chip rosa" data-pf-sexo="m" aria-pressed="${cfg("sexo") === "m"}">👨 Homem</button></div>
+    </div>
+    <div class="card">
       <h3>Sua conta</h3>
       <div class="item-cfg"><div><b>Seus dados</b><span id="status-nuvem" class="status-nuvem">${statusHtml()}</span></div>
         <button class="btn peq" id="pf-sync">Salvar agora</button></div>
@@ -1609,6 +1800,7 @@ function rPerfil() {
     ${situacao.admin ? `<div class="card creme" id="acessos"><h3>Acessos</h3><p class="muted">Carregando...</p></div>` : ""}`;
   if (situacao.admin) { if (acessos.length) rAcessos(); contarPendentes(); }
   $("#pf-foto").addEventListener("click", editarFoto);
+  $$("[data-pf-sexo]").forEach((b) => b.addEventListener("click", () => { setCfg("sexo", b.dataset.pfSexo); salvar(); rPerfil(); aviso("Boneco atualizado!"); }));
   $("#pf-sync").addEventListener("click", () => nuvem.sincronizar());
   $("#pf-form-nome").addEventListener("submit", (e) => {
     e.preventDefault();
