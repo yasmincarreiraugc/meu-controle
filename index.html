@@ -2143,7 +2143,9 @@ function abrirComparar(reiniciar = false) {
     cmpFotoDe = datas[datas.length - 2] || null;
   }
   const fotoDe = (d) => lista.filter((f) => f.data === d).sort((a, b) => (b.criado || 0) - (a.criado || 0))[0];
-  const A = fotoDe(cmpFotoDe), B = fotoDe(cmpFotoAte);
+  let A = fotoDe(cmpFotoDe), B = fotoDe(cmpFotoAte);
+  // "Antes" é sempre a foto mais antiga, mesmo se escolher as datas ao contrário.
+  if (A && B && A.data > B.data) [A, B] = [B, A];
   abrirTela(`<h1>Antes e depois</h1>
     <span class="label">Posição</span>
     <div class="chips" role="radiogroup" aria-label="Posição">${POSES.map(([v, n]) => `<button type="button" class="chip rosa" data-cmp-pose="${v}" aria-pressed="${v === poseCmp}">${n}</button>`).join("")}</div>
@@ -2153,13 +2155,89 @@ function abrirComparar(reiniciar = false) {
       <p class="pequeno muted" style="margin-top:6px">Abre sempre com as duas fotos mais recentes. Troque as datas para comparar outras.</p>
       <div class="lado" style="margin-top:14px">
         <figure><img data-id="${A.id}" alt="Antes, ${dataBR(A.data)}"><figcaption>Antes · ${dataBR(A.data)}</figcaption></figure>
-        <figure><img data-id="${B.id}" alt="Depois, ${dataBR(B.data)}"><figcaption>Depois · ${dataBR(B.data)}</figcaption></figure></div>`
+        <figure><img data-id="${B.id}" alt="Depois, ${dataBR(B.data)}"><figcaption>Depois · ${dataBR(B.data)}</figcaption></figure></div>
+      <div style="display:grid;gap:10px;margin-top:16px">
+        <button class="btn prim cheio" id="cf-copiar">📋 Copiar para os stories</button>
+        <button class="btn cheio" id="cf-compartilhar">↗️ Compartilhar ou salvar imagem</button>
+      </div>`
     : `<div class="card bege" style="margin-top:14px"><p>Para comparar de ${nomePose(poseCmp).toLowerCase()}, você precisa de fotos de ${nomePose(poseCmp).toLowerCase()} em pelo menos 2 datas diferentes.</p></div>`}`, "comparar");
   const tela = $("#tela");
   carregarImgs(tela);
   $$("[data-cmp-pose]", tela).forEach((b) => b.addEventListener("click", () => { poseCmp = b.dataset.cmpPose; abrirComparar(true); }));
   $("#cf-de", tela)?.addEventListener("change", (e) => { cmpFotoDe = e.target.value; abrirComparar(); });
   $("#cf-ate", tela)?.addEventListener("change", (e) => { cmpFotoAte = e.target.value; abrirComparar(); });
+  if (A && B) {
+    const titulo = `Antes e depois · ${nomePose(poseCmp)}`;
+    // Monta já ao abrir: no iPhone o compartilhar precisa acontecer logo no toque.
+    const pronta = imagemComparativo(A, B);
+    pronta.catch(() => {});
+    $("#cf-copiar", tela).addEventListener("click", () => copiarImagem(pronta, titulo));
+    $("#cf-compartilhar", tela).addEventListener("click", () => compartilharImagem(pronta, titulo));
+  }
+}
+
+// Monta a imagem do comparativo: duas fotos lado a lado com as datas.
+async function imagemComparativo(A, B) {
+  const carregar = (id) => urlDe(id).then((u) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; }));
+  const [ia, ib] = await Promise.all([carregar(A.id), carregar(B.id)]);
+  const W = 1080, H = 1060, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const arred = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  arred(0, 0, W, H, 64); g.fillStyle = "#1A1A1A"; g.fill();
+  g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = "#FFFFFF";
+  g.font = "700 84px 'Barlow Condensed', sans-serif";
+  g.fillText("Meu antes e depois", 60, 110);
+  g.font = "600 34px Montserrat, sans-serif"; g.fillStyle = "#C9D0D6";
+  const dias = diasEntre(A.data, B.data);
+  g.fillText(`${nomePose(poseCmp)} · ${dias > 0 ? `${plural(dias, "dia", "dias")} de evolução` : "mesmo dia"}`, 60, 180);
+  // fotos (recorte tipo "cobrir" em 3:4)
+  const fw = 465, fh = 620, fy = 240;
+  [[ia, 60, "Antes", A.data], [ib, W - 60 - fw, "Depois", B.data]].forEach(([img, fx, rot, data]) => {
+    g.save(); arred(fx, fy, fw, fh, 36); g.clip();
+    const k = Math.max(fw / img.naturalWidth, fh / img.naturalHeight);
+    const w = img.naturalWidth * k, h = img.naturalHeight * k;
+    g.drawImage(img, fx + (fw - w) / 2, fy + (fh - h) / 2, w, h);
+    g.restore();
+    // etiqueta
+    g.font = "700 38px Montserrat, sans-serif";
+    const txt = `${rot} · ${dataBR(data)}`, tw = g.measureText(txt).width + 56;
+    arred(fx + (fw - tw) / 2, fy + fh + 34, tw, 70, 35);
+    g.fillStyle = rot === "Depois" ? "#D3FF01" : "#FFFFFF"; g.fill();
+    g.fillStyle = "#1A1A1A"; g.textAlign = "center"; g.fillText(txt, fx + fw / 2, fy + fh + 70);
+  });
+  g.textAlign = "center"; g.fillStyle = "#C9D0D6"; g.font = "600 30px Montserrat, sans-serif";
+  g.fillText("Central de treino", W / 2, H - 70);
+  return cv;
+}
+const blobDeCanvas = (cv) => new Promise((res) => cv.toBlob(res, "image/png"));
+// Copia (o iPhone pede que a cópia comece no toque; a imagem fica pronta logo depois).
+function copiarImagem(cvPromise, titulo) {
+  const plano_b = async () => {
+    try {
+      const url = (await cvPromise).toDataURL("image/png");
+      modal(`<h2>${esc(titulo)}</h2><div class="visor"><img src="${url}" alt="${esc(titulo)}"></div>
+        <p style="margin-top:12px">Segure o dedo na imagem e toque em <b>Copiar</b> ou <b>Salvar na Fotos</b>. Depois é só colar nos stories.</p>
+        <div class="acoes"><button class="btn prim" data-fechar>Pronto</button></div>`);
+    } catch { aviso("Não consegui montar a imagem agora."); }
+  };
+  try {
+    if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") throw new Error("sem clipboard");
+    navigator.clipboard.write([new ClipboardItem({ "image/png": cvPromise.then(blobDeCanvas) })])
+      .then(() => aviso("Copiado! Abra os stories e cole a imagem."))
+      .catch(plano_b);
+  } catch { plano_b(); }
+}
+async function compartilharImagem(cvPromise, titulo) {
+  try {
+    const blob = await blobDeCanvas(await cvPromise);
+    const arq = new File([blob], "antes-e-depois.png", { type: "image/png" });
+    if (navigator.canShare?.({ files: [arq] })) { await navigator.share({ files: [arq], title: titulo }); return; }
+    throw new Error("sem compartilhar");
+  } catch (e) {
+    if (e?.name === "AbortError") return; // a pessoa fechou o menu
+    copiarImagem(cvPromise, titulo);
+  }
 }
 
 // =====================================================================
@@ -2514,7 +2592,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-10c";
+const VERSAO = "2026-12-10d";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
