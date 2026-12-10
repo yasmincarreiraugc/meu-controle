@@ -667,7 +667,7 @@ svg.demo { display: block; width: 100%; height: 100%; }
 .ficha-fig { position: relative; width: 92px; height: 80px; flex: none; border-radius: 14px; background: linear-gradient(180deg, #F4F6F7, #E4E8EB); overflow: hidden; }
 .ficha-fig .num { position: absolute; left: 6px; top: 6px; width: 24px !important; height: 24px !important; font-size: 12.5px; background: var(--tx) !important; color: #fff; }
 .ficha-ex button, .ficha-ex .linha-fx { padding: 8px 14px 8px 8px; }
-.cats { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -18px 14px; padding: 2px 18px 6px; scrollbar-width: none; }
+.cats { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; margin: 0 -18px 14px; padding: 2px 18px 6px; scrollbar-width: none; }
 .cats::-webkit-scrollbar { display: none; }
 .cat { flex: 0 0 116px; height: 150px; border: 0; padding: 0; border-radius: 20px; position: relative; overflow: hidden; scroll-snap-align: start; background: linear-gradient(165deg, #4D4D4D 0%, #1A1A1A 100%); color: #fff; text-align: left; }
 .cat .cat-fig { position: absolute; inset: 0 0 26px; opacity: .95; }
@@ -688,6 +688,31 @@ body.escuro .ex-mini, body.escuro .mini-demo, body.escuro .ex-linha .mini-demo {
 body.escuro .ficha-fig .num { background: #D3FF01 !important; color: #111111 !important; }
 body.escuro .cat { background: linear-gradient(165deg, #2A2A2A 0%, #111111 100%); box-shadow: inset 0 0 0 1px #333; }
 body.escuro .cat[aria-pressed="true"] { background: linear-gradient(165deg, #E7FF6B 0%, #D3FF01 100%); box-shadow: none; }
+/* ===== Imagens do bonequinho, carrossel de treinos prontos ===== */
+.demo-foto { display: block; position: relative; width: 100%; height: 100%; background: #fff; overflow: hidden; }
+.demo-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.demo-foto img + img { opacity: 0; }
+.demo-grande .demo-foto img { object-fit: contain; }
+.demo-foto.alterna img + img { animation: alternaFoto 2.6s ease-in-out infinite; }
+@keyframes alternaFoto { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .demo-foto.alterna img + img { animation: none; } }
+.demo-grande:has(.demo-foto) { aspect-ratio: 1000 / 595; max-height: none; background: #fff; overflow: hidden; }
+.ee-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ee-img { position: relative; background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid var(--linha); }
+.ee-img img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; }
+.ee-img small { display: block; text-align: center; font-weight: 700; padding: 4px; }
+.ee-img .x { position: absolute; top: 4px; right: 4px; min-width: 36px; min-height: 36px; }
+.carrossel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; margin: 0 -18px; padding: 2px 18px 8px; scrollbar-width: none; }
+.carrossel::-webkit-scrollbar { display: none; }
+.car-item { flex: 0 0 72%; max-width: 300px; scroll-snap-align: start; border: 0; padding: 0; background: #fff; border-radius: 24px; overflow: hidden; text-align: left; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(32,37,43,.05); }
+.car-fig { display: block; height: 150px; background: linear-gradient(180deg, #F4F6F7, #E1E6EA); }
+.car-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 14px 14px; }
+.car-txt b { font-family: var(--titulo); font-size: 22px; line-height: 1.05; }
+.car-txt small { color: var(--muted); font-size: 13px; }
+.atalhos.dois { grid-template-columns: 1fr 1fr; }
+body.escuro .car-item { background: #1E1E1E; }
+body.escuro .car-fig { background: linear-gradient(180deg, #F4F6F7, #D5DBE0); }
+body.escuro .ee-img { background: #fff; color: #111; }
 </style>
 </head>
 <body>
@@ -1044,7 +1069,7 @@ const PRONTOS_BASE = [
 // código substitui esse item; ativo = false tira do ar sem apagar treinos.
 let BIB = (() => { try { return JSON.parse(localStorage.getItem("central_treino_bib")) || []; } catch { return []; } })();
 let _bib = null;
-function usarBib(lista) { BIB = Array.isArray(lista) ? lista : []; _bib = null; try { localStorage.setItem("central_treino_bib", JSON.stringify(BIB)); } catch {} }
+function usarBib(lista) { BIB = Array.isArray(lista) ? lista : []; _bib = null; if (typeof _porNome !== "undefined") _porNome.clear(); try { localStorage.setItem("central_treino_bib", JSON.stringify(BIB)); } catch {} }
 async function carregarBib() {
   try {
     const l = (await conta.rpc("ctl_biblioteca_ler", {})) || [];
@@ -1390,8 +1415,35 @@ function quadroDemo(d, f) {
   return sombra + ap.fundo + fig + ap.frente;
 }
 // fase fixa (0 a 1) ou animada (data-anim)
+// Imagens do bonequinho 3D (as que vêm no app ficam na pasta ex/; as que a
+// administradora envia ficam no bucket público bib-imagens). Com 2 imagens
+// (começo e fim do movimento) ele alterna entre elas.
+const EX_IMG = { desenvolvimento: ["ex/desenvolvimento.jpg"] };
+const imgsDe = (exId) => { const e = exDe(exId); return e?.imgs?.length ? e.imgs : EX_IMG[exId] || null; };
+// Treino escrito à mão (sem ligação com a biblioteca): acha o exercício pelo nome.
+const PALAVRAS_FORA = new Set(["com", "sem", "de", "do", "da", "na", "no", "em", "ou", "e", "a", "o", "os", "as", "carga", "leve", "pesada", "cada"]);
+const palavrasEx = (s) => semAcento(s).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 1 && !PALAVRAS_FORA.has(w));
+const _porNome = new Map();
+function exPorNome(nome) {
+  if (!nome) return "";
+  if (_porNome.has(nome)) return _porNome.get(nome);
+  const n = new Set(palavrasEx(nome));
+  let melhor = "", nota = 0;
+  for (const e of bib().exLista) {
+    const p = palavrasEx(e.nome);
+    if (!p.length) continue;
+    const comum = p.filter((w) => n.has(w)).length;
+    const v = comum / p.length + comum * 0.01;
+    if (comum && v > nota) { nota = v; melhor = e.id; }
+  }
+  const r = nota >= 0.66 ? melhor : "";
+  _porNome.set(nome, r);
+  return r;
+}
 function demoSvg(exId, { anim = false, fase = 1, cls = "" } = {}) {
   if (!exId) return `<span class="demo ${cls} vazio" aria-hidden="true">🏋️‍♀️</span>`;
+  const imgs = imgsDe(exId);
+  if (imgs) return `<span class="demo demo-foto ${cls} ${anim && imgs.length > 1 ? "alterna" : ""}" role="img" aria-label="Demonstração: ${esc(exDe(exId)?.nome || "exercício")}">${imgs.slice(0, 2).map((u) => `<img src="${esc(u)}" alt="" decoding="async">`).join("")}</span>`;
   return `<svg class="demo ${cls}" viewBox="0 -12 200 176" ${anim ? `data-anim="${esc(exId)}"` : ""} role="img" aria-label="Demonstração: ${esc(exDe(exId)?.nome || "exercício")}">${quadroDemo(demoDe(exId), fase)}</svg>`;
 }
 let _animando = false;
@@ -1529,9 +1581,13 @@ function editarExercicio(id) {
       <div><label class="label" for="ee-nivel">Nível</label><select class="input" id="ee-nivel">${NIVEIS_EX.map((n) => `<option ${n === e.nivel ? "selected" : ""}>${n}</option>`).join("")}</select></div>
       <div><label class="label" for="ee-medida">Feito por</label><select class="input" id="ee-medida"><option value="r" ${e.medida !== "t" ? "selected" : ""}>Repetições</option><option value="t" ${e.medida === "t" ? "selected" : ""}>Tempo</option></select></div>
     </div>
-    <label class="label" for="ee-demo">Boneco que demonstra</label>
-    <select class="input" id="ee-demo">${Object.entries(DEMO_NOMES).map(([k, n]) => `<option value="${k}" ${(Array.isArray(EX_DEMO[id]) ? EX_DEMO[id][0] : e.demo || EX_DEMO[id]) === k ? "selected" : ""}>${n}</option>`).join("")}</select>
-    <div class="demo-grande" id="ee-ver" style="margin-top:10px"></div>
+    <span class="label">Imagens do bonequinho</span>
+    <p class="pequeno muted" style="margin-bottom:8px">Envie 1 imagem, ou 2 (começo e fim do movimento) para ele ficar mexendo. Fundo branco, músculo em laranja.</p>
+    <div class="ee-imgs" id="ee-imgs"></div>
+    <label class="btn cheio" style="margin-top:8px">📷 Escolher imagens<input type="file" id="ee-arq" accept="image/*" multiple hidden></label>
+    <details class="mais-filtros" style="margin-top:6px"><summary>Desenho usado quando não tem imagem</summary>
+      <select class="input" id="ee-demo" aria-label="Desenho">${Object.entries(DEMO_NOMES).map(([k, n]) => `<option value="${k}" ${(Array.isArray(EX_DEMO[id]) ? EX_DEMO[id][0] : e.demo || EX_DEMO[id]) === k ? "selected" : ""}>${n}</option>`).join("")}</select>
+      <div class="demo-grande" id="ee-ver" style="margin-top:10px"></div></details>
     <label class="label" for="ee-como">Como fazer <small>(um passo por linha)</small></label>
     <textarea class="input" id="ee-como" rows="4" maxlength="800">${esc((e.como || []).join("\n"))}</textarea>
     <label class="label" for="ee-dicas">Dicas e erros comuns <small>(uma por linha, até 3)</small></label>
@@ -1543,6 +1599,20 @@ function editarExercicio(id) {
   };
   $("#ee-demo", m.el).addEventListener("change", verDemo);
   verDemo();
+  // Imagens: as que já estão salvas (link) e as novas escolhidas agora (arquivo).
+  let imgs = (imgsDe(id) || []).map((u) => ({ u }));
+  const verImgs = () => {
+    $("#ee-imgs", m.el).innerHTML = imgs.length ? imgs.map((x, i) => `<div class="ee-img"><img src="${esc(x.u)}" alt="Imagem ${i + 1}"><small>${i === 0 ? "Começo" : "Fim"}</small>
+      <button type="button" class="x" data-tira-img="${i}" aria-label="Tirar imagem ${i + 1}">✕</button></div>`).join("") : `<p class="pequeno muted">Sem imagem: aparece o desenho.</p>`;
+    $$("[data-tira-img]", m.el).forEach((b) => b.addEventListener("click", () => { imgs.splice(Number(b.dataset.tiraImg), 1); verImgs(); }));
+  };
+  verImgs();
+  $("#ee-arq", m.el).addEventListener("change", (ev) => {
+    const novos = [...ev.target.files].slice(0, 2);
+    imgs = [...imgs, ...novos.map((f) => ({ f, u: URL.createObjectURL(f) }))].slice(-2);
+    ev.target.value = "";
+    verImgs();
+  });
   $("#ee-salvar", m.el).addEventListener("click", async () => {
     const v = (x) => $(x, m.el).value.trim();
     const linhas = (x) => v(x).split("\n").map((l) => l.trim()).filter(Boolean);
@@ -1551,7 +1621,18 @@ function editarExercicio(id) {
     if (!dados.grupo || !dados.equip) return aviso("Escolha o grupo muscular e o equipamento.");
     const b = $("#ee-salvar", m.el); b.disabled = true; b.textContent = "Salvando...";
     try {
-      await salvarBib(id || `x${novoIdTreino().slice(1)}`, "exercicio", dados, e.ativo !== false);
+      const novoId = id || `x${novoIdTreino().slice(1)}`;
+      dados.imgs = [];
+      for (const [i, x] of imgs.entries()) {
+        if (!x.f) { dados.imgs.push(x.u); continue; }
+        b.textContent = `Enviando imagem ${i + 1}...`;
+        const blob = await reduzir(x.f);
+        const caminho = `${novoId}-${agora().toString(36)}-${i}.jpg`;
+        await conta.req(`/storage/v1/object/bib-imagens/${caminho}`, { method: "POST", body: blob, tempo: 90000, headers: { "Content-Type": "image/jpeg", "x-upsert": "true" } });
+        dados.imgs.push(`${SB.url}/storage/v1/object/public/bib-imagens/${caminho}`);
+      }
+      b.textContent = "Salvando...";
+      await salvarBib(novoId, "exercicio", dados, e.ativo !== false);
       m.fechar(); redesenharTelaBib();
       aviso(id ? "Exercício atualizado!" : "Exercício cadastrado na biblioteca!");
     } catch (err) { console.warn(err); aviso("Não consegui salvar agora. Confira a internet."); b.disabled = false; b.textContent = "Salvar"; }
@@ -1714,7 +1795,7 @@ function editorTreino({ modo = "meu", base = null, copia = false }) {
   let ed = {
     nome: t.nome || "", emoji: t.emoji || EMOJIS[0], dia: t.dia ?? null, livre: !!t.cross, modalidade: t.modalidade || (t.cross && /cross/i.test(t.nome || "") ? "cross" : null),
     texto: t.texto || "", cat: t.cat || "", objetivo: t.objetivo || "", nivel: t.nivel || "", local: t.local || "", equip: t.equip || "", divisao: t.divisao || "", freq: t.freq || "", desc: t.desc || "",
-    itens: pronto ? (t.itens || []).map((it) => ({ ...it, nome: it.nome || exDe(it.b)?.nome || "", dica: it.dica ?? exDe(it.b)?.dicas?.[0] ?? "", eid: novoEid() })) : (t.ex || []).map(itemDe),
+    itens: pronto ? (t.itens || []).map((it) => ({ ...it, nome: it.nome || exDe(it.b)?.nome || "", dica: it.dica ?? exDe(it.b)?.dicas?.[0] ?? "", eid: novoEid() })) : (t.ex || []).map(itemDe).map((it) => (it.b ? it : { ...it, b: exPorNome(it.nome) })),
   };
   if (!pronto && !t.ex?.length && !t.cross) ed.itens = [];
   // Saiu no meio da montagem: o rascunho volta.
@@ -2175,7 +2256,6 @@ function rTreino() {
   const foto = cfg("foto");
   const diasAno = bissexto(c.ano) ? 366 : 365;
   const hojeId = meusTreinos().find((t) => t.dia === diaSem(h))?.id;
-  const andamento = treinoEmAndamento();
 
   const nome = cfg("nome");
   $("#aba-treino").innerHTML = `
@@ -2191,10 +2271,6 @@ function rTreino() {
         <button class="btn prim" type="submit">Salvar</button></div>
     </form>`}
 
-    ${andamento ? `<button class="linha-treino hoje continuar" data-treino="${andamento.t.id}" aria-label="Continuar ${esc(andamento.t.nome)}">
-      <span class="emo" aria-hidden="true">⏸️</span>
-      <span class="txt"><b>Continuar de onde parou</b><small>${esc(andamento.t.nome)} · ${andamento.feitos} de ${andamento.total} exercícios</small></span>
-      <span class="chip-hoje">Continuar</span></button>` : ""}
     <div class="card rosa clicavel" data-fig="semana" role="button" tabindex="0" aria-label="Meu progresso: ${qtd} de 5 treinos na semana. Toque para copiar como figurinha">
       <div class="prog-topo"><h2>Meu progresso</h2><span class="pilula">${qtd}/5 treinos</span></div>
       <div class="semana">${semana.map((d, i) => {
@@ -2239,10 +2315,19 @@ function rTreino() {
       </div><span class="seta" aria-hidden="true">›</span>
     </button>
 
+    <div class="prog-topo" style="margin:26px 0 12px"><h2 style="margin:0">Treinos prontos</h2>
+      <button class="btn peq" data-abrir="prontos">Ver todos</button></div>
+    <div class="carrossel" role="list" aria-label="Treinos prontos">${bib().trLista.filter((p) => p.ativo).map((p) => {
+      const capa = p.itens?.find((it) => it.b && exDe(it.b))?.b;
+      return `<button class="car-item" role="listitem" data-pronto="${p.id}">
+        <span class="car-fig" aria-hidden="true">${demoSvg(capa)}</span>
+        <span class="car-txt"><span class="tag-obj">${esc(p.cat || p.objetivo || "Treino")}</span><b>${esc(p.nome)}</b>
+          <small>${esc(p.nivel || "")} · 🕒 ${duracaoMin(p.itens || [])} min</small></span></button>`;
+    }).join("")}</div>
+
     <div class="prog-topo" style="margin:26px 0 12px"><h2 style="margin:0">Meus treinos</h2>
       ${meusTreinos().length ? `<button class="btn peq" data-plano-add>+ Criar treino</button>` : ""}</div>
-    <div class="atalhos">
-      <button data-abrir="prontos"><span aria-hidden="true">📋</span>Treinos prontos<small>escolha e comece</small></button>
+    <div class="atalhos dois">
       <button data-abrir="exercicios"><span aria-hidden="true">📚</span>Exercícios<small>como fazer e dicas</small></button>
       <button data-abrir="historico"><span aria-hidden="true">🗓️</span>Histórico<small>treinos feitos</small></button>
     </div>
@@ -2305,7 +2390,7 @@ function abrirTreino(id, _x, voltarPara) {
   const seg = segundaDe(hoje());
   const feito = feitoNaSemana(t.id);
   const chave = `${seg}|${t.id}`, chS = `${chave}|s`, chI = `${chave}|ini`;
-  const itens = (t.ex || []).map(itemDe);
+  const itens = (t.ex || []).map(itemDe).map((it) => (it.b ? it : { ...it, b: exPorNome(it.nome) }));
   const total = itens.length;
   const marcados = () => S.checks[chave]?.v || [];
   const seriesFeitas = (i) => (S.checks[chS]?.v || {})[i] || 0;
@@ -3908,7 +3993,6 @@ async function abrirApp() {
   await nuvem.sincronizar();
   if (cfg("plano") == null && regs().some((r) => MODELO.some((t) => t.id === r.id))) { setCfg("plano", modeloCopia()); salvar(); renderTudo(); }
   if (await carregarBib()) renderTudo(true);
-  perguntarContinuar();
 }
 
 // ---------- painel da administradora (aba Perfil) ----------
@@ -3977,7 +4061,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-10n";
+const VERSAO = "2026-12-10o";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;

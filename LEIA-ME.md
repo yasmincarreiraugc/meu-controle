@@ -25,3 +25,6 @@ medalhas, níveis, medidas, evolução, fotos e perfil.
 - Boneco de demonstração: desenhado em SVG no próprio app (`DEMOS` com as posições A e B, `EX_DEMO` liga cada exercício a um movimento).
   Exercício cadastrado pela administradora escolhe o boneco no campo "Boneco que demonstra".
 - Treinos prontos têm `cat` (Em casa, Mulher, Homem, Academia, Barriga e cardio), que são os quadros que rolam para o lado.
+- Imagens 3D do bonequinho: as que vêm no app ficam em `ex/` (mapa `EX_IMG`); as que a administradora envia
+  pelo "Editar exercício" vão para o bucket público `bib-imagens` (`sql/04_imagens_exercicios.sql`, aplicado; só admin grava).
+  Sem imagem, aparece o desenho. Treino escrito à mão acha o exercício pelo nome (`exPorNome`).
