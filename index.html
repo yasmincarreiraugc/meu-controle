@@ -276,6 +276,7 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .entrada { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: calc(24px + var(--safe-t)) 20px calc(24px + var(--safe-b)); background: linear-gradient(160deg, #FFE3F5 0%, #E4E8EB 45%, #FFF1C4 100%); }
 .entrada-caixa { width: 100%; max-width: 400px; text-align: center; }
 .entrada-caixa .hex { margin: 0 auto 14px; }
+.logo-app { width: 104px; height: 104px; border-radius: 26px; display: block; margin: 0 auto 16px; box-shadow: 0 10px 28px rgba(0,0,0,.25); }
 .entrada-caixa h1 { font-size: 46px; }
 .entrada-caixa form { background: #fff; border-radius: 26px; padding: 22px 20px; margin-top: 22px; text-align: left; }
 .link { border: 0; background: none; padding: 10px 4px; min-height: 44px; font-weight: 600; text-decoration: underline; }
@@ -405,16 +406,26 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .meta-ok { text-align: center; padding: 6px 0 2px; }
 .btn { background: var(--off); }
 .meta-ok .emo { font-size: 40px; }
+/* Claro: medalha e nível com cor (delicado) */
+.grad { background: linear-gradient(135deg, #D3FF01 0%, #E6FF66 100%) !important; }
+.grad, .grad * { color: #1A1A1A !important; }
+.grad .barra { background: rgba(26,26,26,.14); }
+.grad .barra i { background: #1A1A1A; }
+.grad2 { background: linear-gradient(135deg, #F0FFB0 0%, #FFFFFF 75%) !important; box-shadow: inset 0 0 0 1.5px #E2F58A; }
+.grad2, .grad2 * { color: #1A1A1A !important; }
+.grad2 .barra { background: #D5DBE0; }
+.grad2 .barra i { background: #94B300; }
+.grad2 .pequeno b { color: #5E7300 !important; }
 /* ===== Tema escuro (estilo das referências: preto, cinza-escuro, blocos verde-limão e branco) ===== */
-body.escuro { --tx: #E4E8EB; --muted: #C9D0D6; --bg: #1A1A1A; --off: #1A1A1A; --bege: #4D4D4D; --bege-e: #5E5E5E; --linha: #666666;
-  --creme: #4D4D4D; --creme-c: #444444; --rosa-c: #33380A; --rosa-cc: #26290A; --azul-c: #4D4D4D; --azul-cc: #444444; --verm-c: #3B2224; --verm: #FF8A8A; --verde: #D3FF01;
+body.escuro { --tx: #E4E8EB; --muted: #C9D0D6; --bg: #111111; --off: #2A2A2A; --bege: #1E1E1E; --bege-e: #3A3A3A; --linha: #333333;
+  --creme: #1E1E1E; --creme-c: #242424; --rosa-c: #33380A; --rosa-cc: #26290A; --azul-c: #1E1E1E; --azul-cc: #242424; --verm-c: #3B2224; --verm: #FF8A8A; --verde: #D3FF01;
   --r: 28px; }
 body.escuro .pagina { padding-bottom: calc(var(--nav) + 56px + var(--safe-b)); }
 /* Cartões cinza-escuro */
 body.escuro .card, body.escuro .stat, body.escuro .pasta, body.escuro .ex, body.escuro .md-linha, body.escuro .modal,
 body.escuro .entrada-caixa form, body.escuro #espera .entrada-caixa > div, body.escuro .colecao > div, body.escuro .voltar,
-body.escuro .linha-treino, body.escuro .grad2, body.escuro .card.rosa { background: #4D4D4D !important; color: var(--tx); box-shadow: none; }
-body.escuro .md-stats > div, body.escuro .stat .emo, body.escuro .linha-treino .emo, body.escuro .video, body.escuro .ex .carga input { background: #1A1A1A; }
+body.escuro .linha-treino, body.escuro .grad2, body.escuro .card.rosa { background: #1E1E1E !important; color: var(--tx); box-shadow: none; }
+body.escuro .md-stats > div, body.escuro .stat .emo, body.escuro .linha-treino .emo, body.escuro .video, body.escuro .ex .carga input { background: #2A2A2A; }
 /* Blocos verde-limão com texto escuro: medalha, treinos do ano, treino de hoje, cadastrar medida, 1º cartão do trio */
 body.escuro .grad, body.escuro .card.azul, body.escuro .linha-treino.hoje, body.escuro .md-cad, body.escuro .stat:first-child {
   background: #D3FF01 !important; color: #111111 !important; }
@@ -433,27 +444,27 @@ body.escuro .linha-treino.feito .emo { background: #D5DBE0; }
 body.escuro .linha-treino.feito .chip-ok { background: #D3FF01 !important; color: #111111; }
 /* Semana: dias em pílulas, hoje em verde-limão */
 body.escuro .semana::before { display: none; }
-body.escuro .bola { background: #1A1A1A; color: #E4E8EB; border-radius: 99px; width: 42px; height: 54px; }
-body.escuro .bola.falta { background: #1A1A1A; color: #8A8A8A; }
-body.escuro .bola.feito { background: #1A1A1A; color: #D3FF01; }
+body.escuro .bola { background: #2A2A2A; color: #E4E8EB; border-radius: 99px; width: 42px; height: 54px; }
+body.escuro .bola.falta { background: #2A2A2A; color: #8A8A8A; }
+body.escuro .bola.feito { background: #2A2A2A; color: #D3FF01; }
 body.escuro .bola.hoje { background: #D3FF01; color: #111111; box-shadow: none; }
 body.escuro .pilula { background: #D3FF01; color: #111111; }
 /* Botões */
-body.escuro .btn { background: #1A1A1A; color: var(--tx); }
+body.escuro .btn { background: #2A2A2A; color: var(--tx); }
 body.escuro .btn.prim, body.escuro .btn.rosa { background: #D3FF01; color: #111111; }
 body.escuro .btn.azul { background: #FFFFFF; color: #111111; }
-body.escuro .chip { background: #1A1A1A; }
+body.escuro .chip { background: #2A2A2A; }
 body.escuro .chip[aria-pressed="true"], body.escuro .chip.rosa[aria-pressed="true"] { background: #D3FF01; color: #111111; }
 body.escuro .chip-hoje { background: #D3FF01; color: #111111; }
-body.escuro .mod { background: #1A1A1A; }
+body.escuro .mod { background: #2A2A2A; }
 body.escuro .mod[aria-pressed="true"] { background: #33380A; border-color: #D3FF01; }
-body.escuro .input { background: #1A1A1A; }
+body.escuro .input { background: #2A2A2A; }
 body.escuro .input:focus { background: #262626; border-color: #D3FF01; }
 /* Exercícios e calendário */
 body.escuro .caixa span { border-color: #8A8A8A; }
 body.escuro .caixa input:checked + span { background: #D3FF01; border-color: #D3FF01; color: #111111; }
 body.escuro .ex.ok { background: #26290A !important; }
-body.escuro .cal button { background: #1A1A1A; }
+body.escuro .cal button { background: #2A2A2A; }
 body.escuro .cal button.treinou { background: #D3FF01; color: #111111; }
 body.escuro .cal button.hoje { box-shadow: inset 0 0 0 3px #E4E8EB; }
 /* Navegação branca e flutuante, aba ativa em círculo verde-limão */
@@ -471,21 +482,25 @@ body.escuro .hex > div { color: #111111; }
 body.escuro .foto span { color: #111111; }
 body.escuro svg.grafico text { fill: #E4E8EB; }
 body.escuro svg.grafico circle { fill: #D3FF01; }
-body.escuro .entrada { background: #1A1A1A; }
+body.escuro .entrada { background: #111111; }
 body.escuro .avatar { background: #33380A; }
-body.escuro .festa { background: #1A1A1A; }
+body.escuro .festa { background: #111111; }
 body.escuro .dica-md { background: #26290A; }
 /* Trio embaixo do progresso: cartões brancos */
 body.escuro .stat, body.escuro .stat:first-child { background: #FFFFFF !important; color: #111111 !important; }
 body.escuro .stat *, body.escuro .stat:first-child * { color: #111111 !important; }
 body.escuro .stat .emo, body.escuro .stat:first-child .emo { background: #D5DBE0; }
-body.escuro [data-plano-add], body.escuro .voltar { background: #4D4D4D !important; }
-/* Quadro do nível em #C9D0D6 (paleta) */
-body.escuro .grad2 { background: #C9D0D6 !important; color: #1A1A1A !important; }
-body.escuro .grad2 * { color: #1A1A1A !important; }
-body.escuro .grad2 .barra { background: rgba(26,26,26,.18); }
-body.escuro .grad2 .barra i { background: #1A1A1A; }
-body.escuro .grad2 .seta { color: #1A1A1A; }
+body.escuro [data-plano-add], body.escuro .voltar { background: #2A2A2A !important; }
+/* Escuro: nível em degradê escuro puxando para o verde-limão */
+body.escuro .grad2 { background: linear-gradient(135deg, #33380A 0%, #1E1E1E 70%) !important; box-shadow: inset 0 0 0 1.5px #3D4410; }
+body.escuro .grad2, body.escuro .grad2 * { color: #E4E8EB !important; }
+body.escuro .grad2 .rot { color: #C9D0D6 !important; }
+body.escuro .grad2 .pequeno b, body.escuro .grad2 .seta { color: #D3FF01 !important; }
+body.escuro .grad2 .barra { background: #333333; }
+body.escuro .grad2 .barra i { background: #D3FF01; }
+body.escuro .grad2 .hex > div, .grad2 .hex > div { color: #1A1A1A !important; }
+/* Escuro: medalha verde-limão com barra preta */
+body.escuro .grad .barra i { background: #111111; }
 </style>
 </head>
 <body>
@@ -495,7 +510,7 @@ body.escuro .grad2 .seta { color: #1A1A1A; }
 <!-- Entrada (login) -->
 <div id="entrada" class="entrada" hidden>
   <div class="entrada-caixa">
-    <div class="hex grande" style="--h1:#F0FFB0;--h2:#D3FF01" aria-hidden="true"><div>🏋️‍♀️</div></div>
+    <img src="icone-192.png" alt="" class="logo-app">
     <h1>Central de treino</h1>
     <p class="muted">Seus treinos, medidas e conquistas num lugar só.</p>
     <form id="form-entrar" novalidate>
