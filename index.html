@@ -222,6 +222,14 @@ p { margin: 0; }
 .foto.sel { box-shadow: 0 0 0 4px var(--rosa); }
 .foto.sel::after { content: "✓"; position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: var(--rosa); display: grid; place-items: center; font-weight: 800; }
 .lado { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lado img { aspect-ratio: 3 / 4; object-fit: cover; background: var(--bege); }
+.pastas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pasta-vazia { display: grid; place-items: center; height: 100%; font-size: 34px; opacity: .5; }
+.pasta { border: 0; background: #fff; border-radius: var(--r); padding: 8px 8px 12px; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+.pasta-capa { display: block; aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: var(--bege); margin-bottom: 4px; }
+.pasta-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pasta b { font-size: 14px; padding: 0 2px; }
+.pasta small { color: var(--muted); font-size: 11.5px; padding: 0 2px; line-height: 1.3; }
 .lado figure { margin: 0; }
 .lado img { width: 100%; border-radius: 16px; display: block; }
 .lado figcaption { text-align: center; font-weight: 700; margin-top: 6px; }
@@ -1687,7 +1695,7 @@ const idb = {
   por(f) { return this.tx("readwrite", (s) => s.put(f)); },
   apagar(id) { return this.tx("readwrite", (s) => s.delete(id)); },
 };
-let urls = {}, comparando = false, selecionadas = [];
+let urls = {};
 const caminhoFoto = (id) => `${conta.s.uid}/${id}.jpg`;
 const fotosLista = () => Object.entries(S.fotos || {}).filter(([, f]) => f && !f.apagado)
   .map(([id, f]) => ({ id, ...f })).sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0));
@@ -1733,77 +1741,139 @@ function reduzir(arq) {
   });
 }
 
-async function rFotos() {
-  // Fotos antigas, de antes do login: passam a ser da conta que entrou.
+// Posição da foto (fotos antigas, sem posição, contam como Frente).
+const POSES = [["frente", "Frente"], ["lado", "Lado"], ["costas", "Costas"]];
+const poseDe = (f) => f.pose || "frente";
+const nomePose = (p) => POSES.find((x) => x[0] === p)?.[1] || "Frente";
+let poseCmp = "frente";
+const carregarImgs = (raiz) => $$("img[data-id]", raiz).forEach((img) => urlDe(img.dataset.id).then((u) => { img.src = u; }).catch(() => { img.alt = "Não carregou"; }));
+
+// Fotos antigas, de antes do login, passam a ser da conta que entrou.
+let fotosMigradas = false;
+async function migrarFotosAntigas() {
+  if (fotosMigradas) return;
+  fotosMigradas = true;
   try {
     const antigas = ((await idb.listar()) || []).filter((r) => !r.uid && r.data);
     for (const r of antigas) {
       await idb.por({ ...r, uid: conta.s.uid });
       S.fotos[r.id] = { data: r.data, criado: r.criado || agora(), subida: false, ts: agora() };
     }
-    if (antigas.length) salvar();
+    if (antigas.length) { salvar(); if (aba === "fotos") rFotos(); }
   } catch (e) { console.warn(e); }
+}
+
+function rFotos() {
+  migrarFotosAntigas();
   const lista = fotosLista();
   $("#aba-fotos").innerHTML = `
     <div class="titulo-aba"><h1>Fotos</h1></div>
     <p class="muted">Suas fotos de progresso ficam guardadas na sua conta. Só você vê.</p>
     <div class="card" style="margin-top:16px">
-      <label class="label" for="ft-data" style="margin-top:0">Data da foto</label>
+      <h3>Adicionar foto</h3>
+      <label class="label" for="ft-data">Data da foto</label>
       <input class="input" type="date" id="ft-data" value="${hoje()}" max="${hoje()}">
-      <label class="btn prim cheio" style="margin-top:12px">📷 Adicionar foto<input type="file" accept="image/*" id="ft-arq" class="sr" multiple></label>
+      <div style="display:grid;gap:10px;margin-top:14px">${POSES.map(([p, n]) =>
+        `<label class="btn ${p === "frente" ? "prim" : p === "lado" ? "rosa" : "azul"} cheio">📷 Foto de ${n.toLowerCase()}<input type="file" accept="image/*" class="sr" data-add-pose="${p}" multiple></label>`).join("")}</div>
     </div>
-    ${lista.length >= 2 ? `<button class="btn ${comparando ? "rosa" : ""} cheio" id="ft-comparar" style="margin-bottom:14px">${comparando ? `Escolha 2 fotos (${selecionadas.length}/2) · Cancelar` : "Comparar antes e depois"}</button>` : ""}
-    ${lista.length ? `<div class="fotos">${lista.map((f) => `<button class="foto ${selecionadas.includes(f.id) ? "sel" : ""}" data-foto="${f.id}" aria-label="Foto de ${dataBR(f.data)}">
-      <img data-id="${f.id}" alt=""><span>${diaMes(f.data)}</span></button>`).join("")}</div>`
-      : `<div class="card bege"><p>Tire uma foto por mês, no mesmo lugar e com a mesma roupa. Fica muito mais fácil ver a evolução.</p></div>`}`;
-  $$("#aba-fotos img[data-id]").forEach((img) => urlDe(img.dataset.id).then((u) => { img.src = u; }).catch(() => { img.alt = "Não carregou"; }));
+    ${lista.length >= 2 ? `<button class="btn rosa cheio" id="ft-comparar" style="margin-bottom:14px">Comparar antes e depois</button>` : ""}
+    <h2>Minhas pastas</h2>
+    <div class="pastas">${POSES.map(([p, n]) => {
+      const daPose = lista.filter((f) => poseDe(f) === p);
+      const capa = daPose[0];
+      return `<button class="pasta" data-pasta="${p}" aria-label="Pasta ${n}, ${plural(daPose.length, "foto", "fotos")}">
+        <span class="pasta-capa">${capa ? `<img data-id="${capa.id}" alt="">` : `<span class="pasta-vazia" aria-hidden="true">📁</span>`}</span>
+        <b>📁 ${n}</b><small>${daPose.length ? `${plural(daPose.length, "foto", "fotos")} · última ${dataBR(capa.data)}` : "Nenhuma foto ainda"}</small></button>`;
+    }).join("")}</div>`;
+  carregarImgs($("#aba-fotos"));
 
-  $("#ft-arq").addEventListener("change", async (e) => {
-    const arqs = [...(e.target.files || [])];
+  $$("[data-add-pose]").forEach((inp) => inp.addEventListener("change", async () => {
+    const arqs = [...(inp.files || [])];
     if (!arqs.length) return;
+    const pose = inp.dataset.addPose;
     const data = $("#ft-data").value || hoje();
     let ok = 0;
     for (const a of arqs) {
       try {
         const id = `${agora()}-${Math.random().toString(16).slice(2)}`;
         await idb.por({ id, uid: conta.s.uid, blob: await reduzir(a) });
-        S.fotos[id] = { data, criado: agora(), subida: false, ts: agora() };
+        S.fotos[id] = { data, pose, criado: agora(), subida: false, ts: agora() };
         ok++;
       } catch (err) { console.warn(err); }
     }
     if (ok) salvar();
-    aviso(ok ? (ok === 1 ? "Foto adicionada!" : `${ok} fotos adicionadas!`) : "Não consegui abrir essa foto.");
+    aviso(ok ? `${ok === 1 ? "Foto adicionada" : `${ok} fotos adicionadas`} na pasta ${nomePose(pose)}!` : "Não consegui abrir essa foto.");
     rFotos();
-  });
-  $("#ft-comparar")?.addEventListener("click", () => { comparando = !comparando; selecionadas = []; rFotos(); });
-  $$("[data-foto]").forEach((b) => b.addEventListener("click", async () => {
-    const f = lista.find((x) => x.id === b.dataset.foto);
-    if (!comparando) return verFoto(f);
-    selecionadas = selecionadas.includes(f.id) ? selecionadas.filter((x) => x !== f.id) : [...selecionadas, f.id].slice(-2);
-    if (selecionadas.length === 2) {
-      const [x, y] = selecionadas.map((id) => lista.find((q) => q.id === id)).sort((a, c) => a.data.localeCompare(c.data));
-      comparando = false; selecionadas = [];
-      rFotos();
-      const [ux, uy] = await Promise.all([urlDe(x.id), urlDe(y.id)]).catch(() => ["", ""]);
-      abrirTela(`<h1>Antes e depois</h1><div class="lado" style="margin-top:16px">
-        <figure><img src="${ux}" alt="Antes, ${dataBR(x.data)}"><figcaption>Antes · ${dataBR(x.data)}</figcaption></figure>
-        <figure><img src="${uy}" alt="Depois, ${dataBR(y.data)}"><figcaption>Depois · ${dataBR(y.data)}</figcaption></figure></div>`, "comparar");
-    } else rFotos();
   }));
+  $("#ft-comparar")?.addEventListener("click", () => abrirComparar(true));
+  $$("[data-pasta]").forEach((b) => b.addEventListener("click", () => abrirPasta(b.dataset.pasta)));
 }
+
+// Pasta de uma posição: fotos da mais nova para a mais antiga, com a data.
+function abrirPasta(pose) {
+  const daPose = fotosLista().filter((f) => poseDe(f) === pose);
+  abrirTela(`<h1>📁 ${nomePose(pose)}</h1>
+    <p class="muted" style="margin:4px 0 14px">${daPose.length ? plural(daPose.length, "foto", "fotos") : "Nenhuma foto nesta pasta ainda."}</p>
+    ${daPose.length ? `<div class="fotos">${daPose.map((f) => `<button class="foto" data-foto="${f.id}" aria-label="Foto de ${nomePose(pose).toLowerCase()} de ${dataBR(f.data)}">
+      <img data-id="${f.id}" alt=""><span>${dataBR(f.data)}</span></button>`).join("")}</div>` : ""}
+    ${daPose.length >= 2 ? `<button class="btn rosa cheio" id="pasta-comparar" style="margin-top:16px">Comparar ${nomePose(pose).toLowerCase()}</button>` : ""}`, "pasta");
+  const tela = $("#tela");
+  carregarImgs(tela);
+  $$("[data-foto]", tela).forEach((b) => b.addEventListener("click", () => verFoto(daPose.find((f) => f.id === b.dataset.foto))));
+  $("#pasta-comparar", tela)?.addEventListener("click", () => { poseCmp = pose; abrirComparar(true); });
+}
+
 async function verFoto(f) {
   const u = await urlDe(f.id).catch(() => "");
-  abrirTela(`<h1>${dataBR(f.data)}</h1><div class="visor" style="margin-top:14px">${u ? `<img src="${u}" alt="Foto de progresso de ${dataBR(f.data)}">` : `<p class="muted">Não consegui carregar essa foto agora.</p>`}</div>
-    <button class="btn cheio" id="ft-apagar" style="margin-top:16px;color:var(--verm)">Excluir foto</button>`, "foto");
+  abrirTela(`<h1>${nomePose(poseDe(f))} · ${dataBR(f.data)}</h1><div class="visor" style="margin-top:14px">${u ? `<img src="${u}" alt="Foto de progresso, ${nomePose(poseDe(f)).toLowerCase()}, de ${dataBR(f.data)}">` : `<p class="muted">Não consegui carregar essa foto agora.</p>`}</div>
+    <span class="label">Mudar para a pasta</span>
+    <div class="chips" role="radiogroup" aria-label="Pasta">${POSES.map(([v, n]) => `<button type="button" class="chip rosa" data-mudar-pose="${v}" aria-pressed="${v === poseDe(f)}">${n}</button>`).join("")}</div>
+    <div class="acoes"><button class="btn" id="ft-voltar-pasta">Voltar para a pasta</button><button class="btn" id="ft-apagar" style="color:var(--verm)">Excluir</button></div>`, "foto");
+  $$("[data-mudar-pose]").forEach((b) => b.addEventListener("click", () => {
+    S.fotos[f.id] = { ...S.fotos[f.id], pose: b.dataset.mudarPose, ts: agora() };
+    salvar();
+    verFoto({ ...f, pose: b.dataset.mudarPose });
+    aviso(`Foto movida para a pasta ${nomePose(b.dataset.mudarPose)}.`);
+  }));
+  $("#ft-voltar-pasta").addEventListener("click", () => abrirPasta(poseDe(f)));
   $("#ft-apagar").addEventListener("click", () => confirmar("Excluir essa foto? Não dá para desfazer.", async () => {
     S.fotos[f.id] = { apagado: true, removida: false, ts: agora() };
     try { await idb.apagar(f.id); } catch (e) { console.warn(e); }
     if (urls[f.id]) { URL.revokeObjectURL(urls[f.id]); delete urls[f.id]; }
     salvar();
-    fecharTela();
     rFotos();
+    abrirPasta(poseDe(f));
     aviso("Foto excluída.");
   }));
+}
+
+// Comparar: abre com as duas últimas fotos da posição; dá para escolher as datas.
+let cmpFotoDe = null, cmpFotoAte = null;
+function abrirComparar(reiniciar = false) {
+  const lista = fotosLista().filter((f) => poseDe(f) === poseCmp);
+  const datas = [...new Set(lista.map((f) => f.data))].sort();
+  if (reiniciar || !datas.includes(cmpFotoDe) || !datas.includes(cmpFotoAte)) {
+    cmpFotoAte = datas[datas.length - 1] || null;
+    cmpFotoDe = datas[datas.length - 2] || null;
+  }
+  const fotoDe = (d) => lista.filter((f) => f.data === d).sort((a, b) => (b.criado || 0) - (a.criado || 0))[0];
+  const A = fotoDe(cmpFotoDe), B = fotoDe(cmpFotoAte);
+  abrirTela(`<h1>Antes e depois</h1>
+    <span class="label">Posição</span>
+    <div class="chips" role="radiogroup" aria-label="Posição">${POSES.map(([v, n]) => `<button type="button" class="chip rosa" data-cmp-pose="${v}" aria-pressed="${v === poseCmp}">${n}</button>`).join("")}</div>
+    ${datas.length >= 2 ? `<div class="grid2" style="margin-top:8px">
+        <div><label class="label" for="cf-de">Antes</label><select class="input" id="cf-de">${datas.map((d) => `<option value="${d}" ${d === cmpFotoDe ? "selected" : ""}>${dataBR(d)}</option>`).join("")}</select></div>
+        <div><label class="label" for="cf-ate">Depois</label><select class="input" id="cf-ate">${datas.map((d) => `<option value="${d}" ${d === cmpFotoAte ? "selected" : ""}>${dataBR(d)}</option>`).join("")}</select></div></div>
+      <p class="pequeno muted" style="margin-top:6px">Abre sempre com as duas fotos mais recentes. Troque as datas para comparar outras.</p>
+      <div class="lado" style="margin-top:14px">
+        <figure><img data-id="${A.id}" alt="Antes, ${dataBR(A.data)}"><figcaption>Antes · ${dataBR(A.data)}</figcaption></figure>
+        <figure><img data-id="${B.id}" alt="Depois, ${dataBR(B.data)}"><figcaption>Depois · ${dataBR(B.data)}</figcaption></figure></div>`
+    : `<div class="card bege" style="margin-top:14px"><p>Para comparar de ${nomePose(poseCmp).toLowerCase()}, você precisa de fotos de ${nomePose(poseCmp).toLowerCase()} em pelo menos 2 datas diferentes.</p></div>`}`, "comparar");
+  const tela = $("#tela");
+  carregarImgs(tela);
+  $$("[data-cmp-pose]", tela).forEach((b) => b.addEventListener("click", () => { poseCmp = b.dataset.cmpPose; abrirComparar(true); }));
+  $("#cf-de", tela)?.addEventListener("change", (e) => { cmpFotoDe = e.target.value; abrirComparar(); });
+  $("#cf-ate", tela)?.addEventListener("change", (e) => { cmpFotoAte = e.target.value; abrirComparar(); });
 }
 
 // =====================================================================
