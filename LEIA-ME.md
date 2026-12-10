@@ -13,3 +13,12 @@ medalhas, níveis, medidas, evolução, fotos e perfil.
 - Recuperar senha usa o e-mail padrão do Supabase (só entrega para membros da organização). Para clientes: SMTP próprio.
 - Publicar: commit e push na branch main (GitHub Pages).
 - A cada publicação: trocar `const VERSAO` no index.html (o app aberto mostra "Nova versão disponível") e o `CACHE` do sw.js.
+
+## Biblioteca de exercícios e treinos prontos
+
+- O app já vem com 86 exercícios (`EX_BASE`) e 8 treinos prontos (`PRONTOS_BASE`) no `index.html`.
+- O que a administradora cadastra, edita ou tira do ar fica na tabela `ctl_biblioteca` (`sql/03_biblioteca.sql`, já aplicado).
+  Uma linha com o mesmo id de um item do código substitui esse item. "Tirar do ar" só marca `ativo = false`: ninguém perde treino.
+- Todo mundo liberado lê (`ctl_biblioteca_ler`); só a administradora grava (`ctl_biblioteca_salvar`).
+- Na execução, cada série marcada inicia o timer de descanso. Ao concluir, data, duração, séries e cargas
+  ficam salvas em `S.exec` (aparecem em Histórico), mesmo se o treino for editado depois.
