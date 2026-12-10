@@ -535,27 +535,10 @@ function menuAdicionar() {
     <div style="display:grid;gap:10px;margin-top:12px">
       <button class="btn prim" id="ma-ler">📷 Ler foto, print ou arquivo</button>
       <button class="btn" id="ma-escrever">✍️ Escrever um treino</button>
-      <button class="btn" id="ma-modelo">Usar um modelo pronto</button>
       <button class="btn" data-fechar>Cancelar</button></div>`);
   $("#ma-ler", m.el).addEventListener("click", () => { m.fechar(); importar(); });
   $("#ma-escrever", m.el).addEventListener("click", () => { m.fechar(); editarTreinoPlano(null); });
-  $("#ma-modelo", m.el).addEventListener("click", () => { m.fechar(); usarModelo(); });
 }
-function usarModelo() {
-  const temPlano = meusTreinos().length > 0;
-  const aplicar = () => {
-    const atuais = meusTreinos();
-    const novos = modeloCopia().filter((t) => !atuais.some((a) => a.id === t.id));
-    salvarPlano([...atuais, ...novos]);
-    renderTudo();
-    aviso("Modelo adicionado! Toque num treino para ver ou editar.");
-  };
-  const m = modal(`<h2>Modelo pronto</h2>
-    <p>Semana com 6 treinos: glúteo (segunda), costas e braços (quarta), pernas (sexta) e Cross na terça, quinta e sábado. Depois dá para editar tudo.</p>
-    <div class="acoes"><button class="btn" data-fechar>Cancelar</button><button class="btn prim" id="mo-ok">${temPlano ? "Adicionar ao meu plano" : "Usar este modelo"}</button></div>`);
-  $("#mo-ok", m.el).addEventListener("click", () => { m.fechar(); aplicar(); });
-}
-
 // ---------- leitura de foto, print, PDF ou texto (tudo no próprio celular) ----------
 const carregados = {};
 function carregarScript(url) {
@@ -912,7 +895,6 @@ function rTreino() {
       <div style="display:grid;gap:10px">
         <button class="btn prim" data-importar>📷 Ler foto, print ou arquivo</button>
         <button class="btn" data-plano-novo>✍️ Escrever meu treino</button>
-        <button class="btn" data-plano-modelo>Usar um modelo pronto</button>
       </div></div>`}`;
   void foto;
   $("#form-nome")?.addEventListener("submit", (e) => {
@@ -1841,7 +1823,6 @@ document.addEventListener("click", (e) => {
   if (t.closest("[data-plano-add]")) return menuAdicionar();
   if (t.closest("[data-importar]")) return importar();
   if (t.closest("[data-plano-novo]")) return editarTreinoPlano(null);
-  if (t.closest("[data-plano-modelo]")) return usarModelo();
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#tela").hidden && !$(".fundo") && !$(".festa")) { fecharTela(); RENDER[aba](); } });
 // Virou o dia ou a semana com o app aberto: atualiza e busca o que mudou.
