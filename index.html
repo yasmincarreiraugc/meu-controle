@@ -505,6 +505,16 @@ body.escuro .grad2 .barra i { background: #D3FF01; }
 body.escuro .grad2 .hex > div, .grad2 .hex > div { color: #1A1A1A !important; }
 /* Aviso de versão nova */
 .nova-versao { position: fixed; z-index: 90; left: 12px; right: 12px; top: calc(10px + var(--safe-t)); max-width: 560px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #D3FF01; color: #1A1A1A; border-radius: 20px; padding: 10px 10px 10px 18px; font-weight: 700; box-shadow: 0 10px 28px rgba(0,0,0,.25); }
+/* Calendários: dias depois de hoje visíveis, mas travados */
+.cal button.futuro, .cal button:disabled { opacity: .35; cursor: default; }
+.campo-data { text-align: left; font-weight: 600; cursor: pointer; }
+.dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.dp-sem { text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+.dp-grid button { min-height: 44px; border: 0; border-radius: 12px; background: var(--off); font-weight: 700; color: var(--tx); }
+.dp-grid button.hoje { box-shadow: inset 0 0 0 2px var(--tx); }
+.dp-grid button.sel { background: #D3FF01; color: #1A1A1A; }
+.dp-grid button:disabled { opacity: .3; cursor: default; }
+.cal-nav button:disabled { opacity: .3; }
 .nova-versao .btn { background: #1A1A1A !important; color: #D3FF01 !important; }
 /* Escuro: medalha verde-limão com barra preta */
 body.escuro .grad .barra i { background: #111111; }
@@ -1237,6 +1247,51 @@ function celebrar(fila, c) {
 }
 
 // ---------- modais próprios ----------
+// ---------- campo de data com calendário próprio ----------
+// O seletor do iPhone deixa escolher dias futuros; este mostra os dias
+// depois de hoje, mas travados. O valor fica num <input hidden> com o id.
+function campoData(id, valor) {
+  return `<input type="hidden" id="${id}" value="${valor}"><button type="button" class="input campo-data" data-escolher-data="${id}" aria-label="Escolher data, ${dataBR(valor)}">📅 ${dataBR(valor)}</button>`;
+}
+function setCampoData(id, iso) {
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  inp.value = iso;
+  const b = document.querySelector(`[data-escolher-data="${id}"]`);
+  if (b) { b.textContent = `📅 ${dataBR(iso)}`; b.setAttribute("aria-label", `Escolher data, ${dataBR(iso)}`); }
+  inp.dispatchEvent(new Event("change", { bubbles: true }));
+}
+function escolherData(id) {
+  const h = hoje();
+  const atual = document.getElementById(id)?.value || h;
+  let mes = atual.slice(0, 7);
+  const m = modal(`<div id="dp"></div>`);
+  const desenhar = () => {
+    const [a, mm] = P(mes + "-01");
+    const vazios = (new Date(a, mm - 1, 1).getDay() + 6) % 7;
+    const n = new Date(a, mm, 0).getDate();
+    let cel = "";
+    for (let i = 0; i < vazios; i++) cel += `<span></span>`;
+    for (let d = 1; d <= n; d++) {
+      const iso = `${mes}-${pad(d)}`;
+      const futuro = iso > h;
+      cel += `<button type="button" class="${iso === atual ? "sel" : ""} ${iso === h ? "hoje" : ""}" data-dp="${iso}" ${futuro ? `disabled aria-disabled="true"` : ""} aria-label="${d} de ${MESES[mm - 1]}${futuro ? ", indisponível" : ""}">${d}</button>`;
+    }
+    $("#dp", m.el).innerHTML = `<h2 style="margin-bottom:12px">Escolha a data</h2>
+      <div class="cal-nav"><button type="button" data-dp-mes="-1" aria-label="Mês anterior">‹</button><b>${MESES[mm - 1]} ${a}</b>
+        <button type="button" data-dp-mes="1" aria-label="Próximo mês" ${mes >= h.slice(0, 7) ? "disabled" : ""}>›</button></div>
+      <div class="dp-grid">${["S", "T", "Q", "Q", "S", "S", "D"].map((s) => `<span class="dp-sem">${s}</span>`).join("")}${cel}</div>
+      <div class="acoes"><button type="button" class="btn" data-fechar-dp>Cancelar</button><button type="button" class="btn prim" data-dp="${h}">Hoje</button></div>`;
+    $$("[data-dp-mes]", m.el).forEach((b) => b.addEventListener("click", () => {
+      mes = isoDe(new Date(a, mm - 1 + Number(b.dataset.dpMes), 1)).slice(0, 7);
+      desenhar();
+    }));
+    $$("[data-dp]", m.el).forEach((b) => b.addEventListener("click", () => { m.fechar(); setCampoData(id, b.dataset.dp); }));
+    $("[data-fechar-dp]", m.el).addEventListener("click", () => m.fechar());
+  };
+  desenhar();
+}
+
 function modal(html) {
   const fundo = document.createElement("div");
   fundo.className = "fundo";
@@ -1516,7 +1571,7 @@ function rMedidas() {
     ${mdAberto ? `<div class="card md-form">
       <div class="prog-topo"><h3>Cadastrar medida</h3><button class="x" id="md-fechar" aria-label="Fechar">✕</button></div>
       <label class="label" for="md-data">Data da medida</label>
-      <input class="input" type="date" id="md-data" value="${hoje()}" max="${hoje()}">
+      ${campoData("md-data", hoje())}
       <p class="pequeno muted" style="margin-top:6px">A foto mostra onde medir. Use fita métrica, fique em pé e com o corpo relaxado.</p>
       <div class="boneco-box">${boneco(sexo)}</div>
       <div class="dica-md">💡 <span><b>Dica importante:</b> meça sempre do mesmo lado, no mesmo horário, sem apertar a fita.</span></div>
@@ -1581,7 +1636,7 @@ function rMedidas() {
   }
   $$("[data-md-editar]", el).forEach((b) => b.addEventListener("click", () => {
     mdAberto = true; rMedidas();
-    $("#md-data", el).value = b.dataset.mdEditar; preencher(b.dataset.mdEditar);
+    setCampoData("md-data", b.dataset.mdEditar);
     window.scrollTo(0, 0);
   }));
   $$("[data-md-apagar]", el).forEach((b) => b.addEventListener("click", () => confirmar(`Excluir as medidas de ${dataBR(b.dataset.mdApagar)}?`, () => {
@@ -1621,9 +1676,9 @@ function calendario() {
     const principal = ids.some((id) => !EXTRAS.some((e) => e.id === id));
     const extras = ids.filter((id) => EXTRAS.some((e) => e.id === id));
     const ausente = !ids.length && iso < h && diaSem(iso) !== 0 && primeiro && iso >= primeiro;
-    const cls = [ids.length ? "treinou" : "", ausente ? "ausente" : "", iso === h ? "hoje" : ""].join(" ");
+    const cls = [ids.length ? "treinou" : "", ausente ? "ausente" : "", iso === h ? "hoje" : "", iso > h ? "futuro" : ""].join(" ");
     const desc = ids.length ? ids.map((id) => infoReg(id).nome).join(", ") : ausente ? "sem treino" : "";
-    cel += `<button class="${cls}" data-dia="${iso}" aria-label="${d} de ${MESES[m - 1]}${desc ? ": " + desc : ""}">${d}</button>`;
+    cel += `<button class="${cls}" data-dia="${iso}" ${iso > h ? `disabled aria-disabled="true"` : ""} aria-label="${d} de ${MESES[m - 1]}${desc ? ": " + desc : ""}">${d}</button>`;
   }
   return `
     <div class="cal-nav"><button data-cal="-1" aria-label="Mês anterior">‹</button><b>${MESES[m - 1]} ${a}</b><button data-cal="1" aria-label="Próximo mês">›</button></div>
@@ -1643,7 +1698,7 @@ function abrirDia(iso) {
       : `<p class="muted">${iso < hoje() ? "Nenhum treino nesse dia." : "Nenhum treino ainda hoje."}</p>`}
     <h3 style="margin-top:16px">Adicionar treino</h3>
     <label class="label" for="dia-data">Data</label>
-    <input class="input" type="date" id="dia-data" value="${iso}" max="${hoje()}">
+    ${campoData("dia-data", iso > hoje() ? hoje() : iso)}
     <div class="chips" role="tablist" aria-label="Tipo de treino" style="margin-top:12px">
       <button type="button" class="chip" data-grupo="planilha" aria-pressed="${plano.length ? "true" : "false"}">Treino da planilha</button>
       <button type="button" class="chip" data-grupo="adicional" aria-pressed="${plano.length ? "false" : "true"}">Treino adicional</button></div>
@@ -2062,7 +2117,7 @@ function rFotos() {
     <div class="card" style="margin-top:16px">
       <h3>Adicionar foto</h3>
       <label class="label" for="ft-data">Data da foto</label>
-      <input class="input" type="date" id="ft-data" value="${hoje()}" max="${hoje()}">
+      ${campoData("ft-data", hoje())}
       <div style="display:grid;gap:10px;margin-top:14px">${POSES.map(([p, n]) =>
         `<label class="btn ${p === "frente" ? "prim" : p === "lado" ? "rosa" : "azul"} cheio">📷 Foto de ${n.toLowerCase()}<input type="file" accept="image/*" class="sr" data-add-pose="${p}" multiple></label>`).join("")}</div>
     </div>
@@ -2378,6 +2433,7 @@ document.addEventListener("click", (e) => {
     $("#cal-box").innerHTML = calendario();
     return;
   }
+  if ((x = t.closest("[data-escolher-data]"))) return escolherData(x.dataset.escolherData);
   if ((x = t.closest("[data-dia]"))) return abrirDia(x.dataset.dia);
   if (t.closest("[data-plano-add]")) return editarTreinoPlano(null);
   if (t.closest("[data-plano-novo]")) return editarTreinoPlano(null);
@@ -2602,7 +2658,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-10g";
+const VERSAO = "2026-12-10h";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
