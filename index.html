@@ -139,17 +139,20 @@ p { margin: 0; }
 .tela { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .tela .pagina { padding-bottom: calc(40px + var(--safe-b)); }
 .voltar { border: 0; background: #fff; min-height: 44px; border-radius: 99px; padding: 8px 18px 8px 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 16px; }
-.ex { background: var(--bege); border-radius: var(--r); padding: 16px; margin-bottom: 12px; display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; }
+.ex { background: var(--bege); border-radius: var(--r); padding: 16px; margin-bottom: 12px; display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 12px; align-items: start; }
 .ex.ok { background: #E8F6EE; }
-.ex b { font-size: 16.5px; }
-.ex .series { font-family: var(--titulo); font-size: 21px; font-weight: 700; }
-.ex .dica { font-size: 13px; color: var(--muted); }
-.ex .carga { grid-column: 2; display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 600; }
-.ex .carga input { width: 96px; min-height: 44px; text-align: center; background: #fff; }
-.caixa { width: 44px; height: 44px; position: relative; grid-row: span 3; }
+.ex-txt { min-width: 0; }
+.ex b { display: block; font-size: 17px; line-height: 1.25; }
+.ex .dica { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
+.ex-lado { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.ex .series { font-family: var(--titulo); font-size: 24px; font-weight: 700; white-space: nowrap; line-height: 1; }
+.video { background: #fff; border-radius: 99px; min-height: 40px; padding: 8px 14px; font-weight: 700; font-size: 14px; color: var(--tx); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ex .carga { grid-column: 2 / 4; display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+.ex .carga input { width: 110px; min-height: 48px; text-align: center; background: #fff; font-weight: 700; color: var(--tx); }
+.caixa { width: 40px; height: 40px; position: relative; margin-top: 2px; }
 .caixa input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
-.caixa span { position: absolute; inset: 0; border-radius: 14px; border: 3px solid var(--bege-e); background: #fff; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 22px; }
-.caixa input:checked + span { background: var(--verde); border-color: var(--verde); }
+.caixa span { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--tx); background: transparent; display: grid; place-items: center; font-weight: 800; color: transparent; font-size: 20px; }
+.caixa input:checked + span { background: var(--verde); border-color: var(--verde); color: #fff; }
 .caixa input:focus-visible + span { outline: 3px solid var(--azul); outline-offset: 2px; }
 .caixa input:disabled + span { opacity: .6; }
 .aviso-ok { background: #E8F6EE; color: var(--verde); border-radius: var(--r); padding: 16px; font-weight: 700; text-align: center; margin: 8px 0 14px; }
@@ -468,11 +471,12 @@ function modeloCopia() {
 function editarTreinoPlano(id) {
   const lista = meusTreinos();
   const t = id ? lista.find((x) => x.id === id) : null;
-  const linhaEx = ([n = "", s = "", d = "", eid = ""] = []) => `<div class="ex-ed" data-eid="${esc(eid)}" style="background:var(--off);border-radius:16px;padding:10px;margin-top:8px">
+  const linhaEx = ([n = "", s = "", d = "", eid = "", vid = ""] = []) => `<div class="ex-ed" data-eid="${esc(eid)}" style="background:var(--off);border-radius:16px;padding:10px;margin-top:8px">
       <div style="display:flex;gap:8px"><input class="input" data-f="n" value="${esc(n)}" placeholder="Exercício" aria-label="Nome do exercício" style="background:#fff">
         <button type="button" class="x" data-tirar aria-label="Tirar exercício">✕</button></div>
       <div style="display:flex;gap:8px;margin-top:8px"><input class="input" data-f="s" value="${esc(s)}" placeholder="Séries (ex: 3×12)" aria-label="Séries e repetições" style="background:#fff;flex:0 0 42%">
-        <input class="input" data-f="d" value="${esc(d)}" placeholder="Dica (opcional)" aria-label="Dica" style="background:#fff"></div></div>`;
+        <input class="input" data-f="d" value="${esc(d)}" placeholder="Dica (opcional)" aria-label="Dica" style="background:#fff"></div>
+      <input class="input" data-f="v" value="${esc(vid)}" type="url" inputmode="url" placeholder="Link do vídeo (opcional)" aria-label="Link do vídeo" style="background:#fff;margin-top:8px"></div>`;
   const m = modal(`<h2>${t ? "Editar treino" : "Novo treino"}</h2>
     <label class="label" for="pt-nome">Nome do treino</label>
     <input class="input" id="pt-nome" maxlength="60" value="${esc(t?.nome || "")}" placeholder="Ex: Treino A – glúteo">
@@ -514,7 +518,7 @@ function editarTreinoPlano(id) {
     let usados = 0;
     const ex = livre ? [] : $$(".ex-ed", el).map((r) => {
       const v = (f) => $(`[data-f=${f}]`, r).value.trim();
-      return [v("n"), v("s"), v("d"), r.dataset.eid || `${agora().toString(36)}${usados++}`];
+      return [v("n"), v("s"), v("d"), r.dataset.eid || `${agora().toString(36)}${usados++}`, v("v")];
     }).filter((x) => x[0]);
     if (!livre && !ex.length) { aviso("Coloque pelo menos um exercício."); return; }
     const novo = { ...(t || {}), id: t?.id || novoIdTreino(), nome, emoji, dia: diaV === "" ? null : Number(diaV), cross: livre || undefined,
@@ -802,9 +806,12 @@ function abrirTreino(id) {
       ${(t.ex || []).map(([nome, series, dica, eid], i) => {
         const exId = `${t.id}-${eid ?? i}`;
         const ok = marcados.includes(i);
+        const video = /^https?:\/\//i.test(t.ex[i][4] || "") ? t.ex[i][4] : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${nome} execução correta`)}`;
         return `<div class="ex ${ok ? "ok" : ""}">
           <label class="caixa"><input type="checkbox" data-ck="${i}" ${ok ? "checked" : ""} ${feito ? "disabled" : ""} aria-label="Fiz ${esc(nome)}"><span aria-hidden="true">✓</span></label>
-          <b>${esc(nome)}</b><span class="series">${esc(series)}</span><span class="dica">${esc(dica)}</span>
+          <div class="ex-txt"><b>${esc(nome)}</b>${dica ? `<span class="dica">${esc(dica)}</span>` : ""}</div>
+          <div class="ex-lado">${series ? `<span class="series">${esc(series)}</span>` : ""}
+            <a class="video" href="${esc(video)}" target="_blank" rel="noopener" aria-label="Ver vídeo de ${esc(nome)}">▶️ vídeo</a></div>
           <label class="carga">Carga <input class="input" inputmode="decimal" data-carga="${exId}" value="${esc(S.cargas[exId]?.v ?? "")}" placeholder="0" aria-label="Carga em kg de ${esc(nome)}"> kg</label>
         </div>`;
       }).join("")}
