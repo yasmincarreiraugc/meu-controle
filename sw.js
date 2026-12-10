@@ -1,6 +1,6 @@
 // Service worker mínimo: guarda os arquivos do app pra abrir rápido e
 // permitir "instalar" no celular. Os dados sempre vêm do Supabase.
-const CACHE = "central-treino-v6";
+const CACHE = "central-treino-v7";
 const ARQUIVOS = ["./", "index.html", "manifest.webmanifest", "icone-192.png", "icone-512.png", "corpo-mulher-v2.jpg", "corpo-homem-v2.jpg"];
 
 self.addEventListener("install", (e) => {

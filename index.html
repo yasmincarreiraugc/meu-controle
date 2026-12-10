@@ -400,6 +400,36 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 /* Fotos */
 .pasta { box-shadow: 0 1px 2px rgba(32,37,43,.05); }
 .foto.sel { box-shadow: 0 0 0 4px var(--rosa); }
+/* Meta de peso */
+.peso-atual { font-family: var(--titulo); font-size: 30px; font-weight: 700; margin: 2px 0 0; }
+.meta-ok { text-align: center; padding: 6px 0 2px; }
+.btn { background: var(--off); }
+.meta-ok .emo { font-size: 40px; }
+/* ===== Tema escuro (fundo grafite) ===== */
+body.escuro { --tx: #F4F6F5; --muted: #9AA6A0; --bg: #20252B; --off: #353C44; --bege: #2B3138; --bege-e: #3A424A; --linha: #3A424A;
+  --creme: #2B3138; --creme-c: #30373F; --rosa-c: #33401F; --rosa-cc: #2A331E; --azul-c: #2B3138; --azul-cc: #30373F; --verm-c: #4A2A2E; --verm: #FF8A8A; --verde: #B8F34A; }
+body.escuro .card, body.escuro .stat, body.escuro .pasta, body.escuro .ex, body.escuro .linha-treino.azul, body.escuro .md-linha,
+body.escuro .modal, body.escuro .nav, body.escuro .entrada-caixa form, body.escuro #espera .entrada-caixa > div, body.escuro .colecao > div,
+body.escuro .voltar, body.escuro .chip-ok { background: #2B3138 !important; color: var(--tx); }
+body.escuro .nav { border-top-color: #3A424A; }
+body.escuro .card.rosa, body.escuro .grad, body.escuro .md-cad, body.escuro .card.azul { background: #161A1F !important; }
+body.escuro .grad2 { background: #1B2026 !important; }
+body.escuro .linha-treino.rosa { background: #33401F; }
+body.escuro .linha-treino.amarelo { background: #323940; }
+body.escuro .input:focus { background: #2B3138; }
+body.escuro .btn.prim, body.escuro .btn.rosa, body.escuro .md-cad .btn.prim, body.escuro .chip.rosa[aria-pressed="true"], body.escuro .cal button.treinou,
+body.escuro .bola.feito, body.escuro .caixa input:checked + span, body.escuro .chip-hoje { color: #20252B; }
+body.escuro .chip-hoje { background: #B8F34A; }
+body.escuro .chip[aria-pressed="true"] { background: #F4F6F5; color: #20252B; }
+body.escuro .btn.azul { background: #F4F6F5; color: #20252B; }
+body.escuro .aviso div { background: #F4F6F5; color: #20252B; }
+body.escuro .hex > div { color: #20252B; }
+body.escuro .foto span { color: #20252B; }
+body.escuro svg.grafico text { fill: #F4F6F5; }
+body.escuro svg.grafico circle { fill: #B8F34A; }
+body.escuro .entrada { background: #20252B; }
+body.escuro .mod { background: #353C44; }
+body.escuro .mod[aria-pressed="true"] { background: #33401F; border-color: #B8F34A; }
 </style>
 </head>
 <body>
@@ -748,15 +778,27 @@ function metaPeso() {
     const total = ini - meta;
     pct = total > 0 ? Math.round(Math.max(0, Math.min(1, (ini - at) / total)) * 100) : (at <= meta ? 100 : 0);
   }
-  return { ini, at, meta, pct, falta: at != null && meta != null ? Math.max(0, at - meta) : null };
+  // Perder ou ganhar: compara a meta com o peso de quando ela foi definida.
+  const base = cfg("metaInicio") ?? ini ?? at;
+  const perder = meta != null && base != null ? meta <= base : true;
+  const atingida = meta != null && at != null && (perder ? at <= meta : at >= meta);
+  return { ini, at, meta, pct, perder, atingida, chave: `${meta}|${cfg("metaInicio") ?? ""}`, falta: at != null && meta != null ? Math.max(0, at - meta) : null };
 }
-// Quanto falta para a meta: negativo = perder, positivo = ganhar.
+// Quanto falta para a meta: negativo = perder, positivo = ganhar. Atingida = zera.
 function metaTexto(m) {
   if (m.meta == null) return { val: "–", sub: "Defina a meta em Evolução" };
   if (m.at == null) return { val: "–", sub: "Registre o peso em Medidas" };
+  if (m.atingida) return { val: "0 kg", sub: "Meta atingida! 🎉" };
   const dif = Math.round((m.meta - m.at) * 10) / 10;
-  if (dif === 0) return { val: "0 kg", sub: "Meta alcançada!" };
   return { val: `${dif < 0 ? "−" : "+"}${num(Math.abs(dif))} kg`, sub: dif < 0 ? "para perder até a meta" : "para ganhar até a meta" };
+}
+// Chamado quando entra um peso novo ou muda a meta: comemora uma vez por meta.
+function checarMetaAtingida() {
+  const m = metaPeso();
+  if (!m.atingida || cfg("metaCelebrada") === m.chave) return;
+  setCfg("metaCelebrada", m.chave);
+  salvar();
+  celebrar([{ tipo: "meta", m }], calc());
 }
 
 // Contas do ano: treinos, pontos, medalhas, desafios, XP e nível.
@@ -1085,7 +1127,13 @@ function celebrar(fila, c) {
   f.setAttribute("role", "dialog");
   f.setAttribute("aria-modal", "true");
   let corpo;
-  if (item.tipo === "med") {
+  if (item.tipo === "meta") {
+    const mp = item.m;
+    corpo = `<p class="emo" aria-hidden="true">🎉</p><h1>Parabéns${primeiroNome() ? `, ${esc(primeiroNome())}` : ""}!</h1><p>Meta atingida!</p>
+      <div class="hex grande" style="--h1:#E4F7C5;--h2:#B8F34A" aria-hidden="true"><div>🎯</div></div>
+      <h3>Você chegou a ${num(mp.at)} kg</h3><p>Sua meta era ${num(mp.meta)} kg${mp.ini != null ? `, e você começou em ${num(mp.ini)} kg` : ""}. Que orgulho!</p>
+      <p class="pequeno">Na aba Evolução você pode criar uma nova meta.</p>`;
+  } else if (item.tipo === "med") {
     const m = MEDALHAS[item.i], prox = MEDALHAS[item.i + 1];
     corpo = `<p class="emo" aria-hidden="true">🎉</p><h1>Parabéns${primeiroNome() ? `, ${esc(primeiroNome())}` : ""}!</h1><p>Você desbloqueou uma nova medalha</p>
       ${hexMed(m, "grande")}<h3>${m.nome}</h3><p>${m.frase}</p>
@@ -1403,6 +1451,7 @@ function rMedidas() {
       mdAberto = false;
       renderTudo();
       aviso("Medidas salvas!");
+      checarMetaAtingida();
     });
   }
   $$("[data-md-editar]", el).forEach((b) => b.addEventListener("click", () => {
@@ -1522,7 +1571,7 @@ function grafico(campo) {
   const Y = (v) => pt + (1 - (v - min) / (max - min)) * (H - pt - pb);
   const u = CAMPOS.find((c) => c[0] === campo)[2];
   const dif = vs[vs.length - 1] - vs[0];
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolução: de ${num(vs[0])} para ${num(vs[vs.length - 1])} ${u}" style="margin-top:12px">
+  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolução: de ${num(vs[0])} para ${num(vs[vs.length - 1])} ${u}" style="margin-top:12px">
       <polyline fill="none" stroke="#7FB321" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p, i) => `${X(i)},${Y(p[campo])}`).join(" ")}"/>
       ${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p[campo])}" r="5" fill="#20252B"/>`).join("")}
       <text x="${X(0)}" y="${Y(vs[0]) - 10}" font-size="13" font-weight="700" fill="#20252B" text-anchor="start">${num(vs[0])}</text>
@@ -1577,15 +1626,26 @@ function rEvolucao() {
       <p>${num(pctAno)}% do ano · cada treino feito conta 1 (de qualquer modalidade).</p>
     </div>
 
-    <div class="card creme">
+    <div class="card creme" id="meta-card">
       <h3>Minha meta de peso</h3>
-      <div class="grid2">
-        <div><label class="label" for="mt-atual">Peso que estou (kg)</label><input class="input" id="mt-atual" inputmode="decimal" value="${mp.at != null ? String(mp.at).replace(".", ",") : ""}" placeholder="0"></div>
-        <div><label class="label" for="mt-meta">Peso que quero (kg)</label><input class="input" id="mt-meta" inputmode="decimal" value="${mp.meta != null ? String(mp.meta).replace(".", ",") : ""}" placeholder="0"></div>
-      </div>
-      <button class="btn prim cheio" id="mt-salvar" style="margin-top:16px">Salvar meta</button>
-      ${mp.meta != null && mp.at != null ? `<p style="margin-top:14px"><b style="font-family:var(--titulo);font-size:32px">${metaTexto(mp).val}</b> ${metaTexto(mp).sub}</p>
-        <p class="pequeno muted">Começou em ${num(mp.ini)} kg (primeiro peso registrado).</p>` : ""}
+      ${mp.atingida ? `<div class="meta-ok">
+          <p class="emo" aria-hidden="true">🎉</p>
+          <b style="font-family:var(--titulo);font-size:40px">0 kg</b>
+          <p><b>Parabéns, meta atingida!</b> Você chegou a ${num(mp.at)} kg (meta: ${num(mp.meta)} kg).</p>
+          ${cfg("metaDispensada") === mp.chave
+            ? `<button class="btn cheio" id="mt-nova" style="margin-top:12px">Fazer nova meta</button>`
+            : `<p style="margin-top:10px">Quer fazer uma nova meta?</p>
+               <div class="acoes"><button class="btn" id="mt-nao">Agora não</button><button class="btn prim" id="mt-nova">Sim, nova meta</button></div>`}
+        </div>`
+      : `<div class="grid2">
+          <div><span class="label">Peso que estou</span>
+            <p class="peso-atual">${mp.at != null ? `${num(mp.at)} kg` : "–"}</p>
+            <small class="muted">${mp.at != null ? "Atualiza sozinho pela aba Medidas" : "Registre o peso na aba Medidas"}</small></div>
+          <div><label class="label" for="mt-meta">Peso que quero (kg)</label><input class="input" id="mt-meta" inputmode="decimal" value="${mp.meta != null ? String(mp.meta).replace(".", ",") : ""}" placeholder="0"></div>
+        </div>
+        <button class="btn prim cheio" id="mt-salvar" style="margin-top:16px">${mp.meta != null ? "Atualizar meta" : "Salvar meta"}</button>
+        ${mp.meta != null && mp.at != null ? `<p style="margin-top:14px"><b style="font-family:var(--titulo);font-size:32px">${metaTexto(mp).val}</b> ${metaTexto(mp).sub}</p>
+          ${mp.ini != null ? `<p class="pequeno muted">Começou em ${num(mp.ini)} kg (primeiro peso registrado).</p>` : ""}` : ""}`}
     </div>
 
     ${comparativoHtml()}
@@ -1598,18 +1658,22 @@ function rEvolucao() {
 
     `;
 
-  $("#mt-salvar").addEventListener("click", () => {
-    const at = lerNum($("#mt-atual").value), meta = lerNum($("#mt-meta").value);
+  $("#mt-salvar")?.addEventListener("click", () => {
+    const meta = lerNum($("#mt-meta").value);
     if (!meta || meta <= 0) { aviso("Coloque o peso que você quer."); return; }
     setCfg("meta", meta);
-    if (at && at > 0 && at !== mp.at) {
-      const h = hoje();
-      const antigo = S.medidas[h] && !S.medidas[h].apagado ? S.medidas[h] : {};
-      S.medidas[h] = { ...antigo, peso: at, ts: agora() };
-    }
+    // Guarda o peso de quando a meta foi feita, para saber se é perder ou ganhar.
+    setCfg("metaInicio", mp.at ?? null);
     salvar();
     renderTudo();
     aviso("Meta salva!");
+    checarMetaAtingida();
+  });
+  $("#mt-nao")?.addEventListener("click", () => { setCfg("metaDispensada", mp.chave); salvar(); rEvolucao(); });
+  $("#mt-nova")?.addEventListener("click", () => {
+    setCfg("meta", null); setCfg("metaInicio", null);
+    salvar(); rEvolucao();
+    setTimeout(() => { $("#mt-meta")?.focus(); $("#meta-card")?.scrollIntoView({ block: "center" }); }, 50);
   });
   $$("[data-graf]").forEach((b) => b.addEventListener("click", () => { campoGraf = b.dataset.graf; rEvolucao(); }));
   $("#cmp-de")?.addEventListener("change", (e) => { cmpDe = e.target.value; rEvolucao(); });
@@ -1674,7 +1738,14 @@ const conta = {
   async req(caminho, opt = {}) {
     if (!this.s) throw new SessaoExpirada();
     if (agora() > this.s.exp - 60000) await this.renovar();
-    const faz = () => fetch(SB.url + caminho, { ...opt, headers: { apikey: SB.key, Authorization: `Bearer ${this.s.access}`, "Content-Type": "application/json", ...(opt.headers || {}) } });
+    // Tempo limite: uma conexão parada não pode travar o salvamento.
+    const faz = () => {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), opt.tempo || 25000);
+      return fetch(SB.url + caminho, { ...opt, signal: ctrl.signal, headers: { apikey: SB.key, Authorization: `Bearer ${this.s.access}`, "Content-Type": "application/json", ...(opt.headers || {}) } })
+        .catch((e) => { throw new Error(e.name === "AbortError" ? "tempo esgotado" : `sem conexão (${e.message})`); })
+        .finally(() => clearTimeout(t));
+    };
     let r = await faz();
     if (r.status === 401) { await this.renovar(); r = await faz(); }
     if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
@@ -1704,9 +1775,19 @@ const nuvem = {
       const antes = JSON.stringify(S);
       const remoto = await conta.rpc("ctl_ler_estado", { p_aparelho: APARELHO });
       if (remoto && remoto.reg) { S = mesclar(S, remoto); gravarLocal(); }
-      await fotosNuvem();
+      // Primeiro os dados (treinos, medidas, metas), depois as fotos:
+      // uma foto com problema não impede o resto de ser salvo.
       await conta.rpc("ctl_salvar_estado", { p_aparelho: APARELHO, p_estado: S });
-      this.estado = "ok"; this.msg = ""; this.ult = new Date();
+      this.ult = new Date();
+      let erroFoto = null;
+      try {
+        const antesFotos = JSON.stringify(S.fotos || {});
+        await fotosNuvem();
+        if (JSON.stringify(S.fotos || {}) !== antesFotos) await conta.rpc("ctl_salvar_estado", { p_aparelho: APARELHO, p_estado: S });
+      } catch (ef) { console.warn(ef); erroFoto = ef; }
+      this.estado = erroFoto ? "erro" : "ok";
+      this.msg = erroFoto ? "Treinos e medidas salvos. Alguma foto ainda não subiu, tento de novo." : "";
+      this.det = erroFoto ? String(erroFoto.message || erroFoto).slice(0, 140) : "";
       if (JSON.stringify(S) !== antes) renderTudo(true);
       if (situacao.admin) contarPendentes();
     } catch (e) {
@@ -1715,7 +1796,10 @@ const nuvem = {
       if (/outro_aparelho/.test(String(e.message))) { conta.s = null; conta.guardar(); mostrarEntrada("Sua conta foi aberta em outro aparelho. Cada conta fica aberta em um aparelho por vez."); return; }
       if (/acesso_nao_liberado/.test(String(e.message))) { verificarAcesso(); return; }
       this.estado = "erro";
-      this.msg = /42P01|relation|does not exist|Bucket not found/i.test(String(e.message)) ? "O armazenamento ainda não foi criado no Supabase." : navigator.onLine === false ? "Sem internet. Salvo no celular, envio quando a conexão voltar." : "Não consegui salvar na conta agora. Está salvo no celular e tento de novo.";
+      this.msg = navigator.onLine === false ? "Sem internet. Salvo no celular, envio quando a conexão voltar." : "Não consegui salvar na conta agora. Está salvo no celular e tento de novo.";
+      this.det = String(e.message || e).slice(0, 140);
+      // Tenta de novo sozinho daqui a pouco.
+      clearTimeout(this.timer); this.timer = setTimeout(() => this.sincronizar(), 30000);
     } finally {
       this.ocupado = false;
       rStatus();
@@ -1735,7 +1819,7 @@ function statusHtml() {
   const n = nuvem;
   const cls = n.estado === "erro" ? "erro" : n.estado === "pendente" || n.ocupado ? "pendente" : "";
   const txt = n.estado === "erro" ? n.msg : n.estado === "pendente" || n.ocupado ? "Salvando na sua conta..." : n.ult ? `Tudo salvo na sua conta · ${pad(n.ult.getHours())}:${pad(n.ult.getMinutes())}` : "Tudo salvo na sua conta";
-  return `<i class="${cls}" aria-hidden="true"></i>${esc(txt)}`;
+  return `<i class="${cls}" aria-hidden="true"></i><span>${esc(txt)}${n.estado === "erro" && n.det ? `<br><small style="font-weight:500;opacity:.75">Detalhe: ${esc(n.det)}</small>` : ""}</span>`;
 }
 function rStatus() { const el = $("#status-nuvem"); if (el) el.innerHTML = statusHtml(); }
 
@@ -1754,13 +1838,17 @@ const idb = {
     });
   },
   async tx(modo, fn) {
-    const db = await this.abrir();
-    return new Promise((res, rej) => {
-      const t = db.transaction("fotos", modo);
+    const espera = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("armazenamento do celular não respondeu")), 8000))]);
+    const db = await espera(this.abrir());
+    return espera(new Promise((res, rej) => {
+      let t;
+      try { t = db.transaction("fotos", modo); }
+      catch (e) { this.db = null; rej(e); return; } // conexão perdida (iPhone em segundo plano): reabre na próxima
       const req = fn(t.objectStore("fotos"));
       t.oncomplete = () => res(req?.result);
       t.onerror = () => rej(t.error);
-    });
+      t.onabort = () => rej(t.error || new Error("operação cancelada"));
+    }));
   },
   listar() { return this.tx("readonly", (s) => s.getAll()); },
   pegar(id) { return this.tx("readonly", (s) => s.get(id)); },
@@ -1789,7 +1877,7 @@ async function fotosNuvem() {
     } else if (!f.apagado && !f.subida) {
       const r = await idb.pegar(id).catch(() => null);
       if (!r?.blob) continue;
-      await conta.req(`/storage/v1/object/${BUCKET}/${caminhoFoto(id)}`, { method: "POST", body: r.blob, headers: { "Content-Type": "image/jpeg", "x-upsert": "true" } });
+      await conta.req(`/storage/v1/object/${BUCKET}/${caminhoFoto(id)}`, { method: "POST", body: r.blob, tempo: 90000, headers: { "Content-Type": "image/jpeg", "x-upsert": "true" } });
       S.fotos[id] = { ...f, subida: true, ts: agora() };
     }
   }
@@ -1968,6 +2056,13 @@ function rPerfil() {
       <button class="btn prim cheio" type="submit" style="margin-top:14px">Salvar nome</button>
     </form>
     <div class="card">
+      <h3>Aparência</h3>
+      <p class="pequeno muted" style="margin:4px 0 12px">Cor do fundo do app.</p>
+      <div class="chips" role="group" aria-label="Aparência">
+        <button class="chip rosa" data-pf-tema="claro" aria-pressed="${cfg("tema") !== "escuro"}">☀️ Claro (cinza-gelo)</button>
+        <button class="chip rosa" data-pf-tema="escuro" aria-pressed="${cfg("tema") === "escuro"}">🌙 Escuro (grafite)</button></div>
+    </div>
+    <div class="card">
       <h3>Boneco das medidas</h3>
       <p class="pequeno muted" style="margin:4px 0 12px">O desenho do corpo na aba Medidas.</p>
       <div class="chips" role="group" aria-label="Boneco">
@@ -1990,6 +2085,7 @@ function rPerfil() {
   if (situacao.admin) { if (acessos.length) rAcessos(); contarPendentes(); }
   $("#pf-foto").addEventListener("click", editarFoto);
   $$("[data-pf-sexo]").forEach((b) => b.addEventListener("click", () => { setCfg("sexo", b.dataset.pfSexo); salvar(); rPerfil(); aviso("Boneco atualizado!"); }));
+  $$("[data-pf-tema]").forEach((b) => b.addEventListener("click", () => { setCfg("tema", b.dataset.pfTema); salvar(); aplicarTema(); rPerfil(); }));
   $("#pf-sync").addEventListener("click", () => nuvem.sincronizar());
   $("#pf-form-nome").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -2031,8 +2127,18 @@ function irPara(nova) {
   window.scrollTo(0, 0);
 }
 // sync=true: veio da nuvem; não mexe em telas abertas.
+// Fundo claro (cinza-gelo) ou escuro (grafite). Também guardado neste
+// aparelho para a tela de entrada já abrir com a cor certa.
+function aplicarTema() {
+  const escuro = cfg("tema") === "escuro";
+  document.body.classList.toggle("escuro", escuro);
+  $('meta[name="theme-color"]')?.setAttribute("content", escuro ? "#20252B" : "#F4F6F5");
+  try { localStorage.setItem("central_treino_tema", escuro ? "escuro" : "claro"); } catch {}
+}
+try { if (localStorage.getItem("central_treino_tema") === "escuro") document.body.classList.add("escuro"); } catch {}
 function renderTudo(sync = false) {
   if ($("#app").hidden) return;
+  aplicarTema();
   RENDER[aba]();
   if (!sync && telaAtual === "medalhas") abrirMedalhas();
   if (!sync && telaAtual === "niveis") abrirNiveis();
@@ -2207,6 +2313,7 @@ async function entrarApp(login = false) {
   await abrirApp();
 }
 async function abrirApp() {
+  aplicarTema();
   mostrar("app");
   // Quem já treinava pelo plano antigo (fixo) continua com ele.
   if (cfg("plano") == null && regs().some((r) => MODELO.some((t) => t.id === r.id))) { setCfg("plano", modeloCopia()); gravarLocal(); }
