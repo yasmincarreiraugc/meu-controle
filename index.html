@@ -530,158 +530,6 @@ function editarTreinoPlano(id) {
   });
 }
 
-function menuAdicionar() {
-  const m = modal(`<h2>Adicionar treino</h2>
-    <div style="display:grid;gap:10px;margin-top:12px">
-      <button class="btn prim" id="ma-ler">📷 Ler foto, print ou arquivo</button>
-      <button class="btn" id="ma-escrever">✍️ Escrever um treino</button>
-      <button class="btn" data-fechar>Cancelar</button></div>`);
-  $("#ma-ler", m.el).addEventListener("click", () => { m.fechar(); importar(); });
-  $("#ma-escrever", m.el).addEventListener("click", () => { m.fechar(); editarTreinoPlano(null); });
-}
-// ---------- leitura de foto, print, PDF ou texto (tudo no próprio celular) ----------
-const carregados = {};
-function carregarScript(url) {
-  return (carregados[url] ||= new Promise((res, rej) => {
-    const s = document.createElement("script");
-    s.src = url; s.onload = res; s.onerror = () => { delete carregados[url]; rej(new Error("não carregou")); };
-    document.head.appendChild(s);
-  }));
-}
-async function ocr(imagem, progresso) {
-  await carregarScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
-  const w = await window.Tesseract.createWorker("por", 1, { logger: (m) => { if (m.status === "recognizing text") progresso(Math.round(m.progress * 100)); } });
-  try { const { data } = await w.recognize(imagem); return data.text || ""; }
-  finally { await w.terminate(); }
-}
-async function textoDoPdf(arq, progresso) {
-  await carregarScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
-  const lib = window.pdfjsLib;
-  lib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
-  const pdf = await lib.getDocument({ data: await arq.arrayBuffer() }).promise;
-  const paginas = Math.min(pdf.numPages, 6);
-  let texto = "";
-  for (let p = 1; p <= paginas; p++) {
-    const pg = await pdf.getPage(p);
-    const tc = await pg.getTextContent();
-    // Junta os pedaços por linha (mesma altura na página).
-    const linhas = new Map();
-    tc.items.forEach((it) => { const y = Math.round(it.transform[5]); linhas.set(y, (linhas.get(y) || "") + it.str + " "); });
-    const daPagina = [...linhas.entries()].sort((a, b) => b[0] - a[0]).map(([, l]) => l.trim()).filter(Boolean).join("\n");
-    if (daPagina.replace(/\s/g, "").length > 20) texto += daPagina + "\n";
-    else {
-      // PDF escaneado (imagem): lê a página como foto.
-      const vp = pg.getViewport({ scale: 2 });
-      const cv = document.createElement("canvas");
-      cv.width = vp.width; cv.height = vp.height;
-      await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
-      texto += (await ocr(cv, (x) => progresso(Math.round(((p - 1) + x / 100) / paginas * 100)))) + "\n";
-    }
-    progresso(Math.round((p / paginas) * 100));
-  }
-  return texto;
-}
-
-// Transforma o texto da ficha em treinos. Reconhece cabeçalhos ("Treino A",
-// "Segunda", "Dia 1", linhas terminando em ":") e exercícios com séries
-// (4x12, 3 x 10-12, 3×15 cada, 4x40s).
-const RE_SERIES = /(\d{1,2})\s*(?:x|×|X|\*|séries? de|series? de)\s*(\d{1,3}(?:\s*(?:-|–|a|\/)\s*\d{1,3})?\s*(?:s\b|seg\b|segundos|min\b|reps?\b|repetições)?(?:\s*cada(?:\s*(?:lado|perna|braço))?)?|falha|máx(?:imo)?)/i;
-const DIAS_RE = [["domingo", 0], ["segunda", 1], ["terça", 2], ["terca", 2], ["quarta", 3], ["quinta", 4], ["sexta", 5], ["sábado", 6], ["sabado", 6]];
-function lerTextoTreino(txt) {
-  const treinos = [];
-  let atual = null;
-  const novo = (nome) => { atual = { nome: nome.trim(), ex: [], dia: null }; const low = nome.toLowerCase(); const d = DIAS_RE.find(([n]) => low.includes(n)); if (d) atual.dia = d[1]; treinos.push(atual); };
-  const linhas = String(txt || "").replace(/\r/g, "").split("\n").map((l) => l.replace(/[|_~]+/g, " ").replace(/\s+/g, " ").trim()).filter((l) => l.length > 1);
-  for (const bruta of linhas) {
-    const l = bruta.replace(/^[\s•·*\-–—>»o]+\s*/, "").replace(/^\d{1,2}\s*[.)\-–]\s+/, "");
-    const m = l.match(RE_SERIES);
-    const low = l.toLowerCase();
-    const cabecalho = !m && (/^(treino|ficha|dia)\b/i.test(l) || /:\s*$/.test(l) || /^[A-E]\s*[-–:)]/.test(l) || DIAS_RE.some(([n]) => low.startsWith(n)) || (l === l.toUpperCase() && /[A-ZÀ-Ú]{3}/.test(l) && l.length < 40));
-    if (cabecalho) { novo(l.replace(/:\s*$/, "")); continue; }
-    if (m) {
-      const nome = l.slice(0, m.index).replace(/[\s:–\-,.]+$/, "").trim();
-      const resto = l.slice(m.index + m[0].length).replace(/^[\s:–\-,.()]+/, "").replace(/[()]+$/, "").trim();
-      const series = `${m[1]}×${m[2].replace(/(\d)\s*(?:-|–|a|\/)\s*(\d)/, "$1–$2").replace(/\s+/g, " ").trim()}`;
-      if (!nome) continue;
-      if (!atual) novo("Treino importado");
-      atual.ex.push([nome[0].toUpperCase() + nome.slice(1), series, resto, ""]);
-    } else if (atual && /[a-zà-ú]{3}/i.test(l) && l.length <= 60 && !/^(obs|observa|descanso|intervalo|aquecimento|nome|aluno|professor|data|academia)/i.test(l)) {
-      atual.ex.push([l[0].toUpperCase() + l.slice(1), "", "", ""]);
-    }
-  }
-  return treinos.filter((t) => t.ex.length);
-}
-
-function importar() {
-  const m = modal(`<h2>Ler meu treino</h2>
-    <p class="pequeno muted">A leitura acontece no seu celular. Na primeira vez demora um pouquinho para preparar.</p>
-    <div style="display:grid;gap:10px;margin-top:14px">
-      <label class="btn prim">📷 Tirar foto da ficha<input type="file" accept="image/*" capture="environment" class="sr" data-arq></label>
-      <label class="btn">🖼️ Escolher print ou foto<input type="file" accept="image/*" class="sr" data-arq></label>
-      <label class="btn">📄 Arquivo (PDF ou texto)<input type="file" accept="application/pdf,text/plain,.txt,.pdf" class="sr" data-arq></label>
-      <button class="btn" id="im-colar">📋 Colar o texto do treino</button>
-      <button class="btn" data-fechar>Cancelar</button></div>`);
-  $$("[data-arq]", m.el).forEach((inp) => inp.addEventListener("change", async () => {
-    const arq = inp.files?.[0];
-    if (!arq) return;
-    m.fechar();
-    const p = modal(`<h2>Lendo seu treino...</h2><p id="im-prog" aria-live="polite">Preparando</p><div class="barra" style="background:var(--bege)"><i id="im-barra" style="width:0%"></i></div>
-      <p class="pequeno muted">Não feche o app enquanto lê.</p>`);
-    const prog = (n) => { const a = $("#im-prog"), b = $("#im-barra"); if (a) a.textContent = `${n}%`; if (b) b.style.width = `${n}%`; };
-    try {
-      let texto;
-      if (arq.type === "application/pdf" || /\.pdf$/i.test(arq.name)) texto = await textoDoPdf(arq, prog);
-      else if (arq.type.startsWith("text/") || /\.txt$/i.test(arq.name)) texto = await arq.text();
-      else texto = await ocr(arq, prog);
-      p.fechar();
-      revisarImportacao(texto);
-    } catch (e) {
-      console.warn(e);
-      p.fechar();
-      aviso(navigator.onLine === false ? "Na primeira leitura precisa de internet. Conecte e tente de novo." : "Não consegui ler esse arquivo. Tente outra foto ou cole o texto.");
-    }
-  }));
-  $("#im-colar", m.el).addEventListener("click", () => { m.fechar(); revisarImportacao(""); });
-}
-
-function revisarImportacao(texto) {
-  abrirTela(`<h1>Conferir treino</h1>
-    <p class="muted" style="margin:6px 0 12px">${texto ? "Confira o texto que o app leu. Se tiver algo errado, corrija aqui que a lista embaixo se atualiza." : "Cole ou escreva o seu treino. Um exercício por linha, com séries (ex: Agachamento 4x12)."}</p>
-    <label class="label" for="im-texto">Texto do treino</label>
-    <textarea class="input" id="im-texto" rows="9" placeholder="Treino A - pernas&#10;Agachamento 4x12&#10;Leg press 3x15&#10;&#10;Treino B - costas&#10;Puxada frontal 4x10">${esc(texto)}</textarea>
-    <p class="pequeno muted" style="margin-top:6px">Dica: escreva o nome do treino numa linha (Treino A, Segunda, Dia 1) e os exercícios embaixo.</p>
-    <div id="im-previa" style="margin-top:16px"></div>
-    <div style="display:grid;gap:10px;margin-top:16px">
-      <button class="btn prim" id="im-add">Adicionar ao meu plano</button>
-      ${meusTreinos().length ? `<button class="btn" id="im-subst">Substituir meu plano atual</button>` : ""}
-    </div>`, "importar");
-  const tela = $("#tela");
-  let achados = [];
-  const atualizar = () => {
-    achados = lerTextoTreino($("#im-texto", tela).value);
-    const total = achados.reduce((t, x) => t + x.ex.length, 0);
-    $("#im-previa", tela).innerHTML = achados.length
-      ? `<p><b>Encontrei ${plural(achados.length, "treino", "treinos")} e ${plural(total, "exercício", "exercícios")}:</b></p>${achados.map((t, i) => `
-        <div class="card ${["", "creme", "azul"][i % 3]}" style="margin-top:10px;background:var(--${["rosa-c", "creme", "azul-c"][i % 3]})"><b>${esc(t.nome)}</b>${t.dia != null ? ` <span class="pequeno">· ${DIAS_NOME[t.dia]}</span>` : ""}
-          <ul style="margin:8px 0 0;padding-left:20px">${t.ex.map(([n, s, d]) => `<li>${esc(n)}${s ? ` <b>${esc(s)}</b>` : ""}${d ? ` <span class="pequeno muted">${esc(d)}</span>` : ""}</li>`).join("")}</ul></div>`).join("")}`
-      : `<div class="card bege"><p>Ainda não achei exercícios. Escreva um por linha, por exemplo: <b>Agachamento 4x12</b>.</p></div>`;
-  };
-  $("#im-texto", tela).addEventListener("input", atualizar);
-  atualizar();
-  if (!texto) $("#im-texto", tela).focus();
-  const gravar = (substituir) => {
-    if (!achados.length) { aviso("Não achei exercícios no texto."); return; }
-    const novos = achados.map((t, i) => ({ id: novoIdTreino() + i, nome: t.nome, emoji: EMOJIS[i % EMOJIS.length], dia: t.dia,
-      ex: t.ex.map(([n, s, d], j) => [n, s, d, `${agora().toString(36)}${i}${j}`]) }));
-    salvarPlano(substituir ? novos : [...meusTreinos(), ...novos]);
-    fecharTela();
-    irPara("treino");
-    aviso(`${plural(novos.length, "treino adicionado", "treinos adicionados")}! Toque num treino para editar.`);
-  };
-  $("#im-add", tela).addEventListener("click", () => gravar(false));
-  $("#im-subst", tela)?.addEventListener("click", () => confirmar("Trocar todos os seus treinos por estes? O histórico de treinos feitos continua.", () => gravar(true), "Substituir"));
-}
-
 // ---------- medalhas e níveis ----------
 const MAT = {
   "Bronze": ["#E9A97A", "#B86B3A"], "Prata": ["#F0F4F8", "#AEBBC9"], "Ouro": ["#FBE680", "#E0B52A"],
@@ -891,10 +739,9 @@ function rTreino() {
       </button>`;
     }).join("") : `<div class="card creme">
       <h3>Monte o seu treino</h3>
-      <p style="margin:6px 0 14px">Escreva os treinos da semana ou mande uma foto, print ou arquivo da sua ficha que o app lê e organiza para você.</p>
+      <p style="margin:6px 0 14px">Escreva os treinos da sua semana com os exercícios, séries e dicas. Depois é só abrir o treino do dia e ir marcando.</p>
       <div style="display:grid;gap:10px">
-        <button class="btn prim" data-importar>📷 Ler foto, print ou arquivo</button>
-        <button class="btn" data-plano-novo>✍️ Escrever meu treino</button>
+        <button class="btn prim" data-plano-novo>✍️ Escrever meu treino</button>
       </div></div>`}`;
   void foto;
   $("#form-nome")?.addEventListener("submit", (e) => {
@@ -1820,8 +1667,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if ((x = t.closest("[data-dia]"))) return abrirDia(x.dataset.dia);
-  if (t.closest("[data-plano-add]")) return menuAdicionar();
-  if (t.closest("[data-importar]")) return importar();
+  if (t.closest("[data-plano-add]")) return editarTreinoPlano(null);
   if (t.closest("[data-plano-novo]")) return editarTreinoPlano(null);
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#tela").hidden && !$(".fundo") && !$(".festa")) { fecharTela(); RENDER[aba](); } });
