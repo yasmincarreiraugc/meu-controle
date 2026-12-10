@@ -408,6 +408,18 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 /* Meta de peso */
 .peso-atual { font-family: var(--titulo); font-size: 30px; font-weight: 700; margin: 2px 0 0; }
 .meta-ok { text-align: center; padding: 6px 0 2px; }
+.meta-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.mt-box { background: var(--off); border-radius: 16px; padding: 12px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.mt-box > span, .mt-box > label { font-size: 12px; font-weight: 700; color: var(--muted); }
+.mt-box b { font-family: var(--titulo); font-size: 26px; line-height: 1.1; }
+.mt-box small { font-size: 10.5px; color: var(--muted); line-height: 1.2; }
+.mt-box .input { min-height: 40px; padding: 6px; text-align: center; font-family: var(--titulo); font-size: 22px; font-weight: 700; background: var(--bg); }
+.mt-resultado { margin-top: 14px; text-align: center; background: var(--rosa-cc); border-radius: 16px; padding: 12px; }
+.mt-resultado b { display: block; font-family: var(--titulo); font-size: 38px; line-height: 1.05; }
+.mt-resultado span { font-size: 13.5px; font-weight: 600; }
+body.escuro .mt-box { background: #2A2A2A; }
+body.escuro .mt-box .input { background: #1E1E1E; }
+body.escuro .mt-resultado { background: #262B08; }
 .btn { background: var(--off); }
 .meta-ok .emo { font-size: 40px; }
 /* Claro: medalha e nível com cor (delicado) */
@@ -865,7 +877,9 @@ function medidas() {
 }
 function metaPeso() {
   const p = medidas().filter((m) => m.peso);
-  const ini = p[0]?.peso ?? null, at = p[p.length - 1]?.peso ?? null, meta = cfg("meta");
+  // Peso inicial: fixo, gravado quando a meta é criada (base para perder ou ganhar).
+  const at = p[p.length - 1]?.peso ?? null, meta = cfg("meta");
+  const ini = cfg("metaInicio") ?? p[0]?.peso ?? null;
   let pct = 0;
   if (ini != null && at != null && meta != null) {
     const total = ini - meta;
@@ -1580,6 +1594,7 @@ function rMedidas() {
       <p class="pequeno muted" style="margin-top:6px">A foto mostra onde medir. Use fita métrica, fique em pé e com o corpo relaxado.</p>
       <div class="boneco-box">${boneco(sexo)}</div>
       <div class="dica-md">💡 <span><b>Dica importante:</b> meça sempre do mesmo lado, no mesmo horário, sem apertar a fita.</span></div>
+      <div class="dica-md">⏳ <span><b>Espere pelo menos 15 dias para a próxima medida.</b> Assim dá para ver a evolução de verdade.${ult && dias != null && dias < 15 ? ` Sua última foi ${dias === 0 ? "hoje" : `há ${plural(dias, "dia", "dias")}`}.` : ""}</span></div>
       ${CAMPOS.map(([k, n, u, d]) => `<label class="md-linha" for="md-${k}">
         <span class="md-txt"><b>${n}</b><small>${d}</small></span>
         <span class="md-val"><input class="input" id="md-${k}" inputmode="decimal" placeholder="0" aria-label="${n} em ${u}"><em>${u}</em></span></label>`).join("")}
@@ -1796,6 +1811,8 @@ function comparativoHtml() {
 }
 
 function rEvolucao() {
+  // Metas antigas sem peso inicial gravado: trava no primeiro peso registrado.
+  if (cfg("meta") != null && cfg("metaInicio") == null) { const p0 = medidas().find((m) => m.peso); if (p0) { setCfg("metaInicio", p0.peso); salvar(); } }
   const mp = metaPeso();
   const c = calc();
   const diasAno = bissexto(c.ano) ? 366 : 365;
@@ -1822,15 +1839,21 @@ function rEvolucao() {
             : `<p style="margin-top:10px">Quer fazer uma nova meta?</p>
                <div class="acoes"><button class="btn" id="mt-nao">Agora não</button><button class="btn prim" id="mt-nova">Sim, nova meta</button></div>`}
         </div>`
-      : `<div class="grid2">
-          <div><span class="label">Peso que estou</span>
-            <p class="peso-atual">${mp.at != null ? `${num(mp.at)} kg` : "–"}</p>
-            <small class="muted">${mp.at != null ? "Atualiza sozinho pela aba Medidas" : "Registre o peso na aba Medidas"}</small></div>
-          <div><label class="label" for="mt-meta">Peso que quero (kg)</label><input class="input" id="mt-meta" inputmode="decimal" value="${mp.meta != null ? String(mp.meta).replace(".", ",") : ""}" placeholder="0"></div>
+      : `<div class="meta-tres">
+          <div class="mt-box"><span>Peso inicial${mp.meta != null ? " 🔒" : ""}</span>
+            ${mp.meta != null ? `<b>${mp.ini != null ? `${num(mp.ini)} kg` : "–"}</b>`
+              : mp.at != null ? `<b>${num(mp.at)} kg</b>`
+              : `<input class="input" id="mt-ini" inputmode="decimal" placeholder="0" aria-label="Peso inicial em kg">`}
+            <small>${mp.meta != null ? "base da meta, não muda" : "fica fixo ao salvar"}</small></div>
+          <div class="mt-box"><span>Peso atual</span>
+            <b>${mp.at != null ? `${num(mp.at)} kg` : "–"}</b>
+            <small>atualiza pelas Medidas</small></div>
+          <div class="mt-box"><label for="mt-meta">Quero chegar</label>
+            <input class="input" id="mt-meta" inputmode="decimal" value="${mp.meta != null ? String(mp.meta).replace(".", ",") : ""}" placeholder="0" aria-label="Peso que quero chegar em kg">
+            <small>kg</small></div>
         </div>
-        <button class="btn prim cheio" id="mt-salvar" style="margin-top:16px">${mp.meta != null ? "Atualizar meta" : "Salvar meta"}</button>
-        ${mp.meta != null && mp.at != null ? `<p style="margin-top:14px"><b style="font-family:var(--titulo);font-size:32px">${metaTexto(mp).val}</b> ${metaTexto(mp).sub}</p>
-          ${mp.ini != null ? `<p class="pequeno muted">Começou em ${num(mp.ini)} kg (primeiro peso registrado).</p>` : ""}` : ""}`}
+        <button class="btn prim cheio" id="mt-salvar" style="margin-top:16px">${mp.meta != null ? "Atualizar peso que quero chegar" : "Salvar meta"}</button>
+        ${mp.meta != null && mp.at != null ? `<div class="mt-resultado"><b>${metaTexto(mp).val}</b><span>${metaTexto(mp).sub}</span></div>` : ""}`}
     </div>
 
     ${comparativoHtml()}
@@ -1845,10 +1868,20 @@ function rEvolucao() {
 
   $("#mt-salvar")?.addEventListener("click", () => {
     const meta = lerNum($("#mt-meta").value);
-    if (!meta || meta <= 0) { aviso("Coloque o peso que você quer."); return; }
+    if (!meta || meta <= 0) { aviso("Coloque o peso que você quer chegar."); return; }
+    // Peso inicial: só é gravado ao criar a meta; depois fica travado.
+    if (cfg("meta") == null || cfg("metaInicio") == null) {
+      let inicio = mp.at;
+      if (inicio == null) {
+        inicio = lerNum($("#mt-ini")?.value);
+        if (!inicio || inicio <= 0) { aviso("Coloque o seu peso inicial."); return; }
+        // Também vira o primeiro peso nas Medidas.
+        const h = hoje(), antigo = S.medidas[h] && !S.medidas[h].apagado ? S.medidas[h] : {};
+        S.medidas[h] = { ...antigo, peso: inicio, ts: agora() };
+      }
+      setCfg("metaInicio", inicio);
+    }
     setCfg("meta", meta);
-    // Guarda o peso de quando a meta foi feita, para saber se é perder ou ganhar.
-    setCfg("metaInicio", mp.at ?? null);
     salvar();
     renderTudo();
     aviso("Meta salva!");
@@ -2663,7 +2696,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-10k";
+const VERSAO = "2026-12-10l";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
