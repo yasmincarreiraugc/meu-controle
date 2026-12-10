@@ -22,3 +22,6 @@ medalhas, níveis, medidas, evolução, fotos e perfil.
 - Todo mundo liberado lê (`ctl_biblioteca_ler`); só a administradora grava (`ctl_biblioteca_salvar`).
 - Na execução, cada série marcada inicia o timer de descanso. Ao concluir, data, duração, séries e cargas
   ficam salvas em `S.exec` (aparecem em Histórico), mesmo se o treino for editado depois.
+- Boneco de demonstração: desenhado em SVG no próprio app (`DEMOS` com as posições A e B, `EX_DEMO` liga cada exercício a um movimento).
+  Exercício cadastrado pela administradora escolhe o boneco no campo "Boneco que demonstra".
+- Treinos prontos têm `cat` (Em casa, Mulher, Homem, Academia, Barriga e cardio), que são os quadros que rolam para o lado.
