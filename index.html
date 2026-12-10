@@ -641,6 +641,14 @@ function metaPeso() {
   }
   return { ini, at, meta, pct, falta: at != null && meta != null ? Math.max(0, at - meta) : null };
 }
+// Quanto falta para a meta: negativo = perder, positivo = ganhar.
+function metaTexto(m) {
+  if (m.meta == null) return { val: "–", sub: "Defina a meta em Evolução" };
+  if (m.at == null) return { val: "–", sub: "Registre o peso em Medidas" };
+  const dif = Math.round((m.meta - m.at) * 10) / 10;
+  if (dif === 0) return { val: "0 kg", sub: "Meta alcançada!" };
+  return { val: `${dif < 0 ? "−" : "+"}${num(Math.abs(dif))} kg`, sub: dif < 0 ? "para perder até a meta" : "para ganhar até a meta" };
+}
 
 // Contas do ano: treinos, pontos, medalhas, desafios, XP e nível.
 function calc(ano = anoAtual()) {
@@ -731,9 +739,9 @@ function rTreino() {
         <span class="emo" aria-hidden="true">🏋️‍♀️</span><span>Treinos no ano</span><b>${c.treinos}/${diasAno}</b></button>
       <button class="stat" data-fig="pontos" aria-label="Total de pontos: ${c.pontos}. Toque para copiar como figurinha">
         <span class="emo" aria-hidden="true">⭐</span><span>Total de pontos</span><b>${c.pontos}</b></button>
-      <button class="stat" data-fig="peso" aria-label="Meta de peso: ${m.pct}%. Toque para copiar como figurinha">
-        <span class="emo" aria-hidden="true">🎯</span><span>Meta de peso</span><b>${m.pct}%</b>
-        <small>${m.falta == null ? "Defina a meta em Evolução" : m.falta > 0 ? `Faltam ${num(m.falta)} kg para perder` : "Meta alcançada!"}</small></button>
+      <button class="stat" data-fig="peso" aria-label="Meta de peso: ${esc(metaTexto(m).val)}, ${esc(metaTexto(m).sub)}. Toque para copiar como figurinha">
+        <span class="emo" aria-hidden="true">🎯</span><span>Meta de peso</span><b>${metaTexto(m).val}</b>
+        <small>${metaTexto(m).sub}</small></button>
     </div>
     <p class="dica-toque">Toque num cartão para copiar como figurinha dos stories.</p>
 
@@ -1068,7 +1076,7 @@ function figurinha(tipo) {
   const c = calc(), mp = metaPeso();
   const d = tipo === "ano" ? { emo: "🏋️‍♀️", tit: "Treinos no ano", val: `${c.treinos}/${bissexto(c.ano) ? 366 : 365}`, sub: "" }
     : tipo === "pontos" ? { emo: "⭐", tit: "Total de pontos", val: String(c.pontos), sub: "semanas com 5 treinos" }
-    : { emo: "🎯", tit: "Meta de peso", val: `${mp.pct}%`, sub: mp.falta == null ? "" : mp.falta > 0 ? `Faltam ${num(mp.falta)} kg para perder` : "Meta alcançada!" };
+    : { emo: "🎯", tit: "Meta de peso", val: metaTexto(mp).val, sub: metaTexto(mp).sub };
   const W = 600, H = 620, cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
@@ -1114,12 +1122,16 @@ const CAMPOS = [
   ["cintura", "Cintura", "cm", "Na parte mais fina do abdômen"],
   ["abdomen", "Abdômen", "cm", "Logo acima do umbigo"],
   ["quadril", "Quadril", "cm", "Na parte mais larga do quadril"],
+  ["braco_d", "Braço (direito)", "cm", "No ponto mais largo, relaxado"],
   ["braco", "Braço (esquerdo)", "cm", "No ponto mais largo, relaxado"],
+  ["coxa_d", "Coxa (direita)", "cm", "Na parte mais grossa"],
   ["coxa", "Coxa (esquerda)", "cm", "Na parte mais grossa"],
+  ["panturrilha_d", "Panturrilha (direita)", "cm", "Na parte mais larga"],
   ["panturrilha", "Panturrilha (esquerda)", "cm", "Na parte mais larga"],
 ];
-const DESCER_BOM = ["peso", "cintura", "abdomen", "coxa", "quadril"];
+const DESCER_BOM = ["peso", "cintura", "abdomen", "coxa", "coxa_d", "quadril"];
 const nomeCampo = (k) => CAMPOS.find((c) => c[0] === k)?.[1] || k;
+const curto = (n) => n.replace(" (direito)", " dir.").replace(" (esquerdo)", " esq.").replace(" (direita)", " dir.").replace(" (esquerda)", " esq.");
 function imc(peso, alt) {
   if (!peso || !alt) return null;
   const v = peso / (alt / 100) ** 2;
@@ -1127,66 +1139,55 @@ function imc(peso, alt) {
   return { v, cl };
 }
 
-// ---------- boneco (desenho do corpo com os pontos de medida) ----------
+// ---------- boneco: foto da mulher ou do homem com os pontos de medida ----------
+// Pontos e etiquetas em pixels da foto recortada (1000 de altura).
 const FIG = {
-  f: {
-    pele: "#F2C4A8", cabelo: "#5B3A2E", roupa: "#E58AB4", short: "#E58AB4", tenis: "#FFFFFF",
-    cabeca: `<ellipse cx="100" cy="36" rx="19" ry="23"/>`,
-    cabeloSvg: `<path d="M80,36 C78,12 122,8 120,36 C118,22 110,15 100,15 C90,15 82,22 80,36Z"/><path d="M114,22 C130,24 133,48 125,64 C123,50 120,38 111,31Z"/>`,
-    pescoco: `<rect x="93" y="54" width="14" height="18" rx="5"/>`,
-    tronco: "M72,72 Q100,64 128,72 C136,76 138,90 135,104 C132,120 123,138 121,152 C123,168 137,184 139,206 L61,206 C63,184 77,168 79,152 C77,138 68,120 65,104 C62,90 64,76 72,72Z",
-    bracos: ["M130,78 C140,100 146,124 148,150 C150,170 151,186 152,198", "M70,78 C60,100 54,124 52,150 C50,170 49,186 48,198"], largBraco: 14,
-    pernas: ["M100,204 L139,204 C140,250 133,298 127,340 L123,400 L107,400 L105,340 C103,298 101,252 101,212Z", "M100,204 L61,204 C60,250 67,298 73,340 L77,400 L93,400 L95,340 C97,298 99,252 99,212Z"],
-    topo: [86, 44], shortY: [180, 52],
-    med: { torax: [112, 66, 134], cintura: [150, 79, 121], abdomen: [166, 77, 123], quadril: [194, 64, 136], braco: [122, 139, 155], coxa: [252, 102, 137], panturrilha: [330, 105, 128] },
-  },
-  m: {
-    pele: "#E9B898", cabelo: "#3B2A22", roupa: "#BFE6FF", short: "#2A0D16", tenis: "#FFFFFF",
-    cabeca: `<ellipse cx="100" cy="36" rx="19" ry="23"/>`,
-    cabeloSvg: `<path d="M81,32 C79,10 121,8 119,32 C116,21 108,17 100,17 C92,17 84,21 81,32Z"/>`,
-    pescoco: `<rect x="91" y="54" width="18" height="18" rx="5"/>`,
-    tronco: "M60,74 Q100,64 140,74 C148,80 146,98 142,116 C138,134 128,148 127,164 C128,180 132,192 132,206 L68,206 C68,192 72,180 73,164 C72,148 62,134 58,116 C54,98 52,80 60,74Z",
-    bracos: ["M140,80 C150,104 155,128 157,152 C159,172 160,186 160,198", "M60,80 C50,104 45,128 43,152 C41,172 40,186 40,198"], largBraco: 17,
-    pernas: ["M100,204 L132,204 C134,250 131,298 127,340 L124,400 L105,400 L104,340 C102,298 101,252 101,212Z", "M100,204 L68,204 C66,250 69,298 73,340 L76,400 L95,400 L96,340 C98,298 99,252 99,212Z"],
-    topo: [66, 92], shortY: [184, 58],
-    med: { torax: [108, 57, 143], cintura: [150, 72, 128], abdomen: [168, 73, 127], quadril: [196, 69, 131], braco: [124, 146, 164], coxa: [252, 102, 132], panturrilha: [330, 104, 128] },
-  },
+  f: { img: "corpo-mulher.jpg", w: 321,
+    pts: { braco_d: [58, 279], torax: [163, 283], braco: [267, 283], cintura: [108, 393], abdomen: [218, 407], quadril: [71, 490],
+      coxa_d: [83, 622], coxa: [241, 629], panturrilha_d: [77, 798], panturrilha: [247, 797] } },
+  m: { img: "corpo-homem.jpg", w: 347,
+    pts: { braco_d: [47, 276], torax: [169, 272], braco: [290, 279], cintura: [102, 401], abdomen: [237, 400], quadril: [77, 512],
+      coxa_d: [89, 632], coxa: [257, 632], panturrilha_d: [89, 800], panturrilha: [255, 799] } },
 };
-// Onde fica cada etiqueta: lado e altura (no desenho).
-const ETIQ = { torax: ["e", 108], cintura: ["e", 162], quadril: ["e", 214], braco: ["d", 116], abdomen: ["d", 170], coxa: ["d", 262], panturrilha: ["d", 342] };
-const ETIQ_NOME = { torax: "Tórax", cintura: "Cintura", abdomen: "Abdômen", quadril: "Quadril", braco: "Braço", coxa: "Coxa", panturrilha: "Panturrilha" };
-let bonecoN = 0;
+// Lado e altura (em pixels da foto) de cada etiqueta.
+const ETIQ = {
+  braco_d: ["e", 225, "Braço", "(direito)"], torax: ["e", 320, "Tórax", ""], cintura: ["e", 400, "Cintura", ""], quadril: ["e", 495, "Quadril", ""],
+  coxa_d: ["e", 630, "Coxa", "(direita)"], panturrilha_d: ["e", 805, "Panturrilha", "(direita)"],
+  braco: ["d", 270, "Braço", "(esquerdo)"], abdomen: ["d", 405, "Abdômen", ""], coxa: ["d", 635, "Coxa", "(esquerda)"], panturrilha: ["d", 805, "Panturrilha", "(esquerda)"],
+};
 function boneco(sexo, vals = null) {
   const F = FIG[sexo] || FIG.f;
-  const id = `corpo${++bonecoN}`;
-  const dx = 70, dy = 10;
-  const corpo = `<g fill="${F.pele}">${F.cabeca}${F.pescoco}<path d="${F.tronco}"/>${F.pernas.map((p) => `<path d="${p}"/>`).join("")}</g>
-    <g fill="none" stroke="${F.pele}" stroke-width="${F.largBraco}" stroke-linecap="round">${F.bracos.map((p) => `<path d="${p}"/>`).join("")}</g>
-    <g fill="${F.cabelo}">${F.cabeloSvg}</g>
-    <clipPath id="${id}t"><path d="${F.tronco}"/></clipPath>
-    <clipPath id="${id}p"><path d="${F.tronco}"/>${F.pernas.map((p) => `<path d="${p}"/>`).join("")}</clipPath>
-    <rect x="40" y="${F.topo[0]}" width="120" height="${F.topo[1]}" fill="${F.roupa}" clip-path="url(#${id}t)"/>
-    <rect x="40" y="${F.shortY[0]}" width="120" height="${F.shortY[1]}" fill="${F.short}" clip-path="url(#${id}p)"/>
-    <ellipse cx="115" cy="404" rx="12" ry="6" fill="${F.tenis}" stroke="#D9CFC8"/><ellipse cx="85" cy="404" rx="12" ry="6" fill="${F.tenis}" stroke="#D9CFC8"/>`;
-  const marcas = Object.entries(F.med).map(([k, [y, x1, x2]]) => {
-    const [lado, ly] = ETIQ[k];
-    const Y = y + dy, X1 = x1 + dx, X2 = x2 + dx;
-    const w = 84, h = vals ? 40 : 28;
-    const bx = lado === "e" ? 4 : 336 - w, by = ly - h / 2;
-    const ponta = lado === "e" ? X1 : X2, borda = lado === "e" ? bx + w : bx;
-    const v = vals?.[k];
-    const temValor = vals && v != null;
+  const W = 360, k = 0.5, H = 1000 * k + 10, iw = F.w * k, ix = (W - iw) / 2, iy = 5;
+  const P = ([x, y]) => [ix + x * k, iy + y * k];
+  const bw = 90;
+  const fonte = `font-family="Montserrat, sans-serif" text-anchor="middle" fill="#2A0D16"`;
+  const marcas = Object.entries(F.pts).map(([key, pt]) => {
+    const [lado, ly, nome, sub] = ETIQ[key];
+    const bh = vals ? 38 : sub ? 34 : 26;
+    const [px, py] = P(pt);
+    const cy = iy + ly * k;
+    const bx = lado === "e" ? 3 : W - bw - 3, by = cy - bh / 2, mx = bx + bw / 2;
+    const borda = lado === "e" ? bx + bw : bx;
+    const v = vals?.[key];
+    const tem = vals && v != null;
+    const ladoCurto = sub.replace(/[()]/g, "").replace("direito", "dir.").replace("esquerdo", "esq.").replace("direita", "dir.").replace("esquerda", "esq.");
+    const texto = vals
+      ? `<text x="${mx}" y="${by + 15}" font-size="11" font-weight="700" ${fonte}>${sub ? `${key.startsWith("panturrilha") ? "Panturr." : nome} <tspan font-weight="500">${ladoCurto}</tspan>` : nome}</text>
+         <text x="${mx}" y="${by + 31}" font-size="13" font-weight="700" ${fonte} ${tem ? "" : `fill-opacity=".55"`}>${tem ? `${num(v)} cm` : "–"}</text>`
+      : sub ? `<text x="${mx}" y="${by + 14}" font-size="11.5" font-weight="700" ${fonte}>${nome}</text><text x="${mx}" y="${by + 27}" font-size="10" font-weight="500" ${fonte}>${sub}</text>`
+      : `<text x="${mx}" y="${by + 17}" font-size="11.5" font-weight="700" ${fonte}>${nome}</text>`;
     return `<g>
-      <line x1="${X1}" y1="${Y}" x2="${X2}" y2="${Y}" stroke="#2A0D16" stroke-width="1.6" stroke-dasharray="4 3"/>
-      <circle cx="${ponta}" cy="${Y}" r="3" fill="#2A0D16"/>
-      <polyline points="${borda},${ly} ${(borda + ponta) / 2},${ly} ${ponta},${Y}" fill="none" stroke="#C9AFB8" stroke-width="1.2"/>
-      <rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="10" fill="${temValor ? "#FFFFFF" : "#FFE3F5"}" stroke="#F3C6E2"/>
-      <text x="${bx + w / 2}" y="${vals ? by + 15 : by + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2A0D16" font-family="Montserrat, sans-serif">${ETIQ_NOME[k]}</text>
-      ${vals ? `<text x="${bx + w / 2}" y="${by + 32}" text-anchor="middle" font-size="13" font-weight="700" fill="${temValor ? "#2A0D16" : "#9A8A90"}" font-family="Montserrat, sans-serif">${temValor ? `${num(v)} cm` : "–"}</text>` : ""}
+      <polyline points="${borda},${cy} ${borda + (lado === "e" ? 8 : -8)},${cy} ${px},${py}" fill="none" stroke="#F7A9CE" stroke-width="1.4"/>
+      <circle cx="${px}" cy="${py}" r="4" fill="#fff" stroke="#F7A9CE" stroke-width="1.5"/>
+      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10" fill="${vals && !tem ? "#F3D6E4" : "#F9BCD8"}"/>
+      ${texto}
     </g>`;
   }).join("");
-  const desc = vals ? `Corpo com as medidas: ${Object.keys(F.med).map((k) => `${ETIQ_NOME[k]} ${vals[k] != null ? num(vals[k]) + " cm" : "sem medida"}`).join(", ")}` : "Desenho do corpo mostrando onde medir tórax, cintura, abdômen, quadril, braço, coxa e panturrilha";
-  return `<svg class="boneco" viewBox="0 0 340 430" role="img" aria-label="${esc(desc)}"><g transform="translate(${dx},${dy})">${corpo}</g>${marcas}</svg>`;
+  const desc = vals ? `Corpo com as medidas: ${Object.keys(F.pts).map((key) => `${nomeCampo(key)} ${vals[key] != null ? num(vals[key]) + " cm" : "sem medida"}`).join(", ")}`
+    : "Foto do corpo mostrando onde medir tórax, cintura, abdômen, quadril, braços, coxas e panturrilhas";
+  return `<svg class="boneco" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}">
+    <rect width="${W}" height="${H}" rx="20" fill="#000"/>
+    <image href="${F.img}" x="${ix}" y="${iy}" width="${iw}" height="${1000 * k}" preserveAspectRatio="none"/>${marcas}</svg>`;
 }
 
 // ---------- aba ----------
@@ -1241,7 +1242,7 @@ function rMedidas() {
       <div class="prog-topo"><h3>Cadastrar medida</h3><button class="x" id="md-fechar" aria-label="Fechar">✕</button></div>
       <label class="label" for="md-data">Data da medida</label>
       <input class="input" type="date" id="md-data" value="${hoje()}" max="${hoje()}">
-      <p class="pequeno muted" style="margin-top:6px">O desenho mostra onde medir. Use fita métrica, fique em pé e com o corpo relaxado.</p>
+      <p class="pequeno muted" style="margin-top:6px">A foto mostra onde medir. Use fita métrica, fique em pé e com o corpo relaxado.</p>
       <div class="boneco-box">${boneco(sexo)}</div>
       <div class="dica-md">💡 <span><b>Dica importante:</b> meça sempre do mesmo lado, no mesmo horário, sem apertar a fita.</span></div>
       ${CAMPOS.map(([k, n, u, d]) => `<label class="md-linha" for="md-${k}">
@@ -1276,7 +1277,7 @@ function rMedidas() {
           <div><label class="label" for="cmp-de">De</label><select class="input" id="cmp-de">${datas.map((d) => `<option value="${d}" ${d === cmpDe ? "selected" : ""}>${dataBR(d)}</option>`).join("")}</select></div>
           <div><label class="label" for="cmp-ate">Para</label><select class="input" id="cmp-ate">${datas.map((d) => `<option value="${d}" ${d === cmpAte ? "selected" : ""}>${dataBR(d)}</option>`).join("")}</select></div></div>
         <table class="tabela cmp"><thead><tr><th>Medida</th><th>${dataBR(cmpDe).slice(0, 5)}</th><th>${dataBR(cmpAte).slice(0, 5)}</th><th>Diferença</th></tr></thead>
-          <tbody>${CAMPOS.map(([k, n, u]) => linhaCmp(`${n.replace(/ \(.+\)/, "")} <small>(${u})</small>`, A?.[k], B?.[k], k)).join("")}
+          <tbody>${CAMPOS.map(([k, n, u]) => linhaCmp(`${curto(n)} <small>(${u})</small>`, A?.[k], B?.[k], k)).join("")}
           ${linhaCmp("Cintura/quadril", rcq(A), rcq(B), "cintura", 2)}</tbody></table>
         <p class="pequeno muted" style="margin-top:8px">▼ verde: diminuiu onde é bom diminuir.</p>`
       : `<p class="muted" style="margin-top:8px">O comparativo aparece a partir do segundo cadastro de medidas.</p>`}
@@ -1284,14 +1285,14 @@ function rMedidas() {
 
     <div class="card">
       <h3>Gráfico</h3>
-      <div class="chips" role="group" aria-label="Escolher medida" style="margin-top:12px">${CAMPOS.map(([k, n]) => `<button class="chip" data-gmd="${k}" aria-pressed="${k === campoGrafMd}">${n.replace(/ \(.+\)/, "")}</button>`).join("")}</div>
+      <div class="chips" role="group" aria-label="Escolher medida" style="margin-top:12px">${CAMPOS.map(([k, n]) => `<button class="chip" data-gmd="${k}" aria-pressed="${k === campoGrafMd}">${curto(n)}</button>`).join("")}</div>
       ${grafico(campoGrafMd)}
     </div>
 
     ${lista.length ? `<h2>Histórico</h2>
     <div class="card">${[...lista].reverse().map((m) => `<div class="hist"><div class="hist-topo"><b>${dataBR(m.data)}</b>
         <span style="display:flex;gap:8px"><button class="btn peq" data-md-editar="${m.data}">Editar</button><button class="x" data-md-apagar="${m.data}" aria-label="Excluir registro de ${dataBR(m.data)}">✕</button></span></div>
-        <div class="vals">${CAMPOS.filter(([k]) => m[k] != null).map(([k, n, u]) => `<span>${n.replace(/ \(.+\)/, "")}: <b>${num(m[k])} ${u}</b></span>`).join("")}</div></div>`).join("")}</div>` : ""}`;
+        <div class="vals">${CAMPOS.filter(([k]) => m[k] != null).map(([k, n, u]) => `<span>${curto(n)}: <b>${num(m[k])} ${u}</b></span>`).join("")}</div></div>`).join("")}</div>` : ""}`;
 
   // Abrir, fechar e preencher.
   const preencher = (data) => {
