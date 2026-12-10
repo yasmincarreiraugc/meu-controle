@@ -974,7 +974,7 @@ function rTreino() {
 
     <div class="trio">
       <button class="stat" data-fig="ano" aria-label="Treinos no ano: ${c.treinos} de ${diasAno}. Toque para copiar como figurinha">
-        <span class="emo" aria-hidden="true">🏋️‍♀️</span><span>Treinos no ano</span><b>${c.treinos}/${diasAno}</b><small>total de dias com treinos concluídos</small></button>
+        <span class="emo" aria-hidden="true">🏋️‍♀️</span><span>Treinos no ano</span><b>${c.treinos}/${diasAno}</b></button>
       <button class="stat" data-fig="pontos" aria-label="Total de pontos: ${c.pontos}. Toque para copiar como figurinha">
         <span class="emo" aria-hidden="true">⭐</span><span>Total de pontos</span><b>${c.pontos}</b><small>total de semanas concluídas</small></button>
       <button class="stat" data-fig="peso" aria-label="Meta de peso: ${esc(metaTexto(m).val)}, ${esc(metaTexto(m).sub)}. Toque para copiar como figurinha">
@@ -1408,7 +1408,7 @@ function figuraSemana() {
 function figurinha(tipo) {
   const c = calc(), mp = metaPeso();
   if (tipo === "semana") { const { cv, d } = figuraSemana(); return copiarFigura(cv, d); }
-  const d = tipo === "ano" ? { emo: "🏋️‍♀️", tit: "Treinos no ano", val: `${c.treinos}/${bissexto(c.ano) ? 366 : 365}`, sub: "total de dias com treinos concluídos" }
+  const d = tipo === "ano" ? { emo: "🏋️‍♀️", tit: "Treinos no ano", val: `${c.treinos}/${bissexto(c.ano) ? 366 : 365}`, sub: "" }
     : tipo === "pontos" ? { emo: "⭐", tit: "Total de pontos", val: String(c.pontos), sub: "total de semanas concluídas" }
     : { emo: "🎯", tit: "Meta de peso", val: metaTexto(mp).val, sub: metaTexto(mp).sub };
   const W = 600, H = 620, cv = document.createElement("canvas");
@@ -2658,7 +2658,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-10h";
+const VERSAO = "2026-12-10i";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
