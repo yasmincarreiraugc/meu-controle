@@ -282,6 +282,9 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
 .status-nuvem i { width: 10px; height: 10px; border-radius: 50%; background: var(--verde); }
 .status-nuvem i.pendente { background: #E0A100; }
 .status-nuvem i.erro { background: var(--verm); }
+.nav button { position: relative; }
+.nav .badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 19px; height: 19px; border-radius: 99px; background: var(--verm); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; }
+.nav .badge[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -325,12 +328,25 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
   </div>
 </div>
 
+<!-- Aguardando liberação / bloqueada -->
+<div id="espera" class="entrada" hidden>
+  <div class="entrada-caixa">
+    <div class="hex grande" style="--h1:#FFF1C4;--h2:#F2CF4A" aria-hidden="true"><div>⏳</div></div>
+    <h1 id="espera-titulo">Aguardando liberação</h1>
+    <div style="background:#fff;border-radius:26px;padding:22px 20px;margin-top:20px">
+      <p id="espera-texto"></p>
+      <p class="pequeno muted" style="margin-top:10px" id="espera-email"></p>
+      <button class="btn prim cheio" id="espera-verificar" style="margin-top:18px">Verificar de novo</button>
+      <button class="btn cheio" id="espera-sair" style="margin-top:10px">Sair</button>
+    </div>
+  </div>
+</div>
+
 <div id="app" hidden>
 <main>
   <section class="pagina" data-aba="treino" id="aba-treino" aria-label="Treino"></section>
   <section class="pagina" data-aba="medidas" id="aba-medidas" aria-label="Medidas" hidden></section>
   <section class="pagina" data-aba="evolucao" id="aba-evolucao" aria-label="Evolução" hidden></section>
-  <section class="pagina" data-aba="alimentacao" id="aba-alimentacao" aria-label="Alimentação" hidden></section>
   <section class="pagina" data-aba="fotos" id="aba-fotos" aria-label="Fotos" hidden></section>
   <section class="pagina" data-aba="perfil" id="aba-perfil" aria-label="Perfil" hidden></section>
 </main>
@@ -339,7 +355,6 @@ button, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callo
   <button role="tab" data-ir="treino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Treino</button>
   <button role="tab" data-ir="medidas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M7 7v4M11 7v3M15 7v4M19 7v3"/></svg>Medidas</button>
   <button role="tab" data-ir="evolucao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Evolução</button>
-  <button role="tab" data-ir="alimentacao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-3-3-8-1-8 4 0 5 4 10 8 10s8-5 8-10c0-5-5-7-8-4z"/><path d="M12 7c0-2 1-4 3-4"/></svg>Comida</button>
   <button role="tab" data-ir="fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotos</button>
   <button role="tab" data-ir="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>Perfil</button>
 </nav>
@@ -388,7 +403,7 @@ function aviso(msg) {
 }
 
 // ---------- plano de treino ----------
-const TREINOS = [
+const MODELO = [
   { id: "segunda", dia: 1, nome: "Treino segunda – glúteo", emoji: "🍑", cor: "rosa", foco: "Glúteo empinado",
     cardio: "Cardio opcional: 15 a 20 min de esteira inclinada no fim.",
     ex: [
@@ -432,7 +447,257 @@ const EXTRAS = [
   { id: "bike", nome: "Pedalada de bike", emoji: "🚴‍♀️" },
   { id: "cross", nome: "Cross", emoji: "⚡" },
 ];
-const infoReg = (id) => TREINOS.find((t) => t.id === id) || EXTRAS.find((e) => e.id === id) || { nome: id, emoji: "✓" };
+const infoReg = (id) => meusTreinos().find((t) => t.id === id) || MODELO.find((t) => t.id === id) || EXTRAS.find((e) => e.id === id) || { nome: id, emoji: "✓" };
+
+// ---------- plano de cada pessoa ----------
+// cfg "plano" = [{ id, nome, emoji, dia (0 a 6 ou null), cross, sub, tituloLivre, texto, foco, cardio, ex: [[nome, series, dica, exId]] }]
+const CORES_LINHA = ["rosa", "azul", "amarelo"];
+const DIAS_NOME = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const EMOJIS = ["🏋️‍♀️", "💪", "🍑", "🦵", "🔥", "🏃‍♀️", "🧘‍♀️", "🚴‍♀️", "⚡", "🤸‍♀️", "🥊", "🏊‍♀️"];
+const meusTreinos = () => cfg("plano") || [];
+const novoIdTreino = () => `t${agora().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+function salvarPlano(lista) { setCfg("plano", lista); salvar(); }
+function modeloCopia() {
+  return MODELO.map((t) => ({
+    id: t.id, nome: t.nome, emoji: t.emoji, dia: t.dia, foco: t.foco || "", cardio: t.cardio || "",
+    ...(t.cross ? { cross: true, sub: "WOD do box", tituloLivre: "Hoje é dia de Cross", texto: "Faça o WOD do seu box. O Cross já trabalha ombro, perna, braço e cardio." } : {}),
+    ex: (t.ex || []).map(([n, s, d], i) => [n, s, d, String(i)]),
+  }));
+}
+
+function editarTreinoPlano(id) {
+  const lista = meusTreinos();
+  const t = id ? lista.find((x) => x.id === id) : null;
+  const linhaEx = ([n = "", s = "", d = "", eid = ""] = []) => `<div class="ex-ed" data-eid="${esc(eid)}" style="background:var(--off);border-radius:16px;padding:10px;margin-top:8px">
+      <div style="display:flex;gap:8px"><input class="input" data-f="n" value="${esc(n)}" placeholder="Exercício" aria-label="Nome do exercício" style="background:#fff">
+        <button type="button" class="x" data-tirar aria-label="Tirar exercício">✕</button></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><input class="input" data-f="s" value="${esc(s)}" placeholder="Séries (ex: 3×12)" aria-label="Séries e repetições" style="background:#fff;flex:0 0 42%">
+        <input class="input" data-f="d" value="${esc(d)}" placeholder="Dica (opcional)" aria-label="Dica" style="background:#fff"></div></div>`;
+  const m = modal(`<h2>${t ? "Editar treino" : "Novo treino"}</h2>
+    <label class="label" for="pt-nome">Nome do treino</label>
+    <input class="input" id="pt-nome" maxlength="60" value="${esc(t?.nome || "")}" placeholder="Ex: Treino A – glúteo">
+    <span class="label">Ícone</span>
+    <div class="chips" id="pt-emo" role="radiogroup" aria-label="Ícone">${EMOJIS.map((e) => `<button type="button" class="chip" data-e="${e}" aria-pressed="${(t?.emoji || EMOJIS[0]) === e}" style="font-size:20px;padding:6px 12px">${e}</button>`).join("")}</div>
+    <label class="label" for="pt-dia">Dia da semana</label>
+    <select class="input" id="pt-dia"><option value="">Sem dia fixo</option>${[1, 2, 3, 4, 5, 6, 0].map((d) => `<option value="${d}" ${t?.dia === d ? "selected" : ""}>${DIAS_NOME[d][0].toUpperCase() + DIAS_NOME[d].slice(1)}</option>`).join("")}</select>
+    <span class="label">Tipo</span>
+    <div class="chips" role="radiogroup" aria-label="Tipo de treino">
+      <button type="button" class="chip" data-tipo="lista" aria-pressed="${!t?.cross}">Lista de exercícios</button>
+      <button type="button" class="chip" data-tipo="livre" aria-pressed="${!!t?.cross}">Atividade livre (Cross, aula, corrida)</button></div>
+    <div id="pt-lista" ${t?.cross ? "hidden" : ""}>
+      <div id="pt-exs">${(t?.ex?.length ? t.ex : [[], [], []]).map(linhaEx).join("")}</div>
+      <button type="button" class="btn peq" id="pt-mais" style="margin-top:10px">+ Exercício</button></div>
+    <div id="pt-livre" ${t?.cross ? "" : "hidden"}>
+      <label class="label" for="pt-texto">O que fazer nesse dia</label>
+      <textarea class="input" id="pt-texto" rows="3" maxlength="300" placeholder="Ex: Faça o WOD do seu box.">${esc(t?.texto || "")}</textarea></div>
+    <div class="acoes">${t ? `<button type="button" class="btn" id="pt-excluir" style="color:var(--verm)">Excluir</button>` : `<button type="button" class="btn" data-fechar>Cancelar</button>`}
+      <button type="button" class="btn prim" id="pt-salvar">Salvar</button></div>`);
+  const el = m.el;
+  let emoji = t?.emoji || EMOJIS[0], livre = !!t?.cross;
+  $$("[data-e]", el).forEach((b) => b.addEventListener("click", () => { emoji = b.dataset.e; $$("[data-e]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
+  $$("[data-tipo]", el).forEach((b) => b.addEventListener("click", () => {
+    livre = b.dataset.tipo === "livre";
+    $$("[data-tipo]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $("#pt-lista", el).hidden = livre; $("#pt-livre", el).hidden = !livre;
+  }));
+  const ligarTirar = () => $$("[data-tirar]", el).forEach((b) => { b.onclick = () => b.closest(".ex-ed").remove(); });
+  ligarTirar();
+  $("#pt-mais", el).addEventListener("click", () => { $("#pt-exs", el).insertAdjacentHTML("beforeend", linhaEx()); ligarTirar(); $("#pt-exs .ex-ed:last-child input", el).focus(); });
+  $("#pt-excluir", el)?.addEventListener("click", () => confirmar(`Excluir "${t.nome}"? O histórico de treinos feitos continua.`, () => {
+    salvarPlano(meusTreinos().filter((x) => x.id !== t.id));
+    m.fechar(); fecharTela(); renderTudo(); aviso("Treino excluído.");
+  }));
+  $("#pt-salvar", el).addEventListener("click", () => {
+    const nome = $("#pt-nome", el).value.trim();
+    if (!nome) { aviso("Dê um nome para o treino."); $("#pt-nome", el).focus(); return; }
+    const diaV = $("#pt-dia", el).value;
+    let usados = 0;
+    const ex = livre ? [] : $$(".ex-ed", el).map((r) => {
+      const v = (f) => $(`[data-f=${f}]`, r).value.trim();
+      return [v("n"), v("s"), v("d"), r.dataset.eid || `${agora().toString(36)}${usados++}`];
+    }).filter((x) => x[0]);
+    if (!livre && !ex.length) { aviso("Coloque pelo menos um exercício."); return; }
+    const novo = { ...(t || {}), id: t?.id || novoIdTreino(), nome, emoji, dia: diaV === "" ? null : Number(diaV), cross: livre || undefined,
+      sub: livre ? "Atividade livre" : undefined, tituloLivre: livre ? nome : undefined, texto: livre ? $("#pt-texto", el).value.trim() : undefined, ex };
+    const l = meusTreinos();
+    const i = l.findIndex((x) => x.id === novo.id);
+    if (i >= 0) l[i] = novo; else l.push(novo);
+    salvarPlano(l);
+    m.fechar();
+    if (telaAtual === "treino") abrirTreino(novo.id);
+    renderTudo();
+    aviso(t ? "Treino atualizado!" : "Treino adicionado!");
+  });
+}
+
+function menuAdicionar() {
+  const m = modal(`<h2>Adicionar treino</h2>
+    <div style="display:grid;gap:10px;margin-top:12px">
+      <button class="btn prim" id="ma-ler">📷 Ler foto, print ou arquivo</button>
+      <button class="btn" id="ma-escrever">✍️ Escrever um treino</button>
+      <button class="btn" id="ma-modelo">Usar um modelo pronto</button>
+      <button class="btn" data-fechar>Cancelar</button></div>`);
+  $("#ma-ler", m.el).addEventListener("click", () => { m.fechar(); importar(); });
+  $("#ma-escrever", m.el).addEventListener("click", () => { m.fechar(); editarTreinoPlano(null); });
+  $("#ma-modelo", m.el).addEventListener("click", () => { m.fechar(); usarModelo(); });
+}
+function usarModelo() {
+  const temPlano = meusTreinos().length > 0;
+  const aplicar = () => {
+    const atuais = meusTreinos();
+    const novos = modeloCopia().filter((t) => !atuais.some((a) => a.id === t.id));
+    salvarPlano([...atuais, ...novos]);
+    renderTudo();
+    aviso("Modelo adicionado! Toque num treino para ver ou editar.");
+  };
+  const m = modal(`<h2>Modelo pronto</h2>
+    <p>Semana com 6 treinos: glúteo (segunda), costas e braços (quarta), pernas (sexta) e Cross na terça, quinta e sábado. Depois dá para editar tudo.</p>
+    <div class="acoes"><button class="btn" data-fechar>Cancelar</button><button class="btn prim" id="mo-ok">${temPlano ? "Adicionar ao meu plano" : "Usar este modelo"}</button></div>`);
+  $("#mo-ok", m.el).addEventListener("click", () => { m.fechar(); aplicar(); });
+}
+
+// ---------- leitura de foto, print, PDF ou texto (tudo no próprio celular) ----------
+const carregados = {};
+function carregarScript(url) {
+  return (carregados[url] ||= new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = url; s.onload = res; s.onerror = () => { delete carregados[url]; rej(new Error("não carregou")); };
+    document.head.appendChild(s);
+  }));
+}
+async function ocr(imagem, progresso) {
+  await carregarScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+  const w = await window.Tesseract.createWorker("por", 1, { logger: (m) => { if (m.status === "recognizing text") progresso(Math.round(m.progress * 100)); } });
+  try { const { data } = await w.recognize(imagem); return data.text || ""; }
+  finally { await w.terminate(); }
+}
+async function textoDoPdf(arq, progresso) {
+  await carregarScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
+  const lib = window.pdfjsLib;
+  lib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+  const pdf = await lib.getDocument({ data: await arq.arrayBuffer() }).promise;
+  const paginas = Math.min(pdf.numPages, 6);
+  let texto = "";
+  for (let p = 1; p <= paginas; p++) {
+    const pg = await pdf.getPage(p);
+    const tc = await pg.getTextContent();
+    // Junta os pedaços por linha (mesma altura na página).
+    const linhas = new Map();
+    tc.items.forEach((it) => { const y = Math.round(it.transform[5]); linhas.set(y, (linhas.get(y) || "") + it.str + " "); });
+    const daPagina = [...linhas.entries()].sort((a, b) => b[0] - a[0]).map(([, l]) => l.trim()).filter(Boolean).join("\n");
+    if (daPagina.replace(/\s/g, "").length > 20) texto += daPagina + "\n";
+    else {
+      // PDF escaneado (imagem): lê a página como foto.
+      const vp = pg.getViewport({ scale: 2 });
+      const cv = document.createElement("canvas");
+      cv.width = vp.width; cv.height = vp.height;
+      await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      texto += (await ocr(cv, (x) => progresso(Math.round(((p - 1) + x / 100) / paginas * 100)))) + "\n";
+    }
+    progresso(Math.round((p / paginas) * 100));
+  }
+  return texto;
+}
+
+// Transforma o texto da ficha em treinos. Reconhece cabeçalhos ("Treino A",
+// "Segunda", "Dia 1", linhas terminando em ":") e exercícios com séries
+// (4x12, 3 x 10-12, 3×15 cada, 4x40s).
+const RE_SERIES = /(\d{1,2})\s*(?:x|×|X|\*|séries? de|series? de)\s*(\d{1,3}(?:\s*(?:-|–|a|\/)\s*\d{1,3})?\s*(?:s\b|seg\b|segundos|min\b|reps?\b|repetições)?(?:\s*cada(?:\s*(?:lado|perna|braço))?)?|falha|máx(?:imo)?)/i;
+const DIAS_RE = [["domingo", 0], ["segunda", 1], ["terça", 2], ["terca", 2], ["quarta", 3], ["quinta", 4], ["sexta", 5], ["sábado", 6], ["sabado", 6]];
+function lerTextoTreino(txt) {
+  const treinos = [];
+  let atual = null;
+  const novo = (nome) => { atual = { nome: nome.trim(), ex: [], dia: null }; const low = nome.toLowerCase(); const d = DIAS_RE.find(([n]) => low.includes(n)); if (d) atual.dia = d[1]; treinos.push(atual); };
+  const linhas = String(txt || "").replace(/\r/g, "").split("\n").map((l) => l.replace(/[|_~]+/g, " ").replace(/\s+/g, " ").trim()).filter((l) => l.length > 1);
+  for (const bruta of linhas) {
+    const l = bruta.replace(/^[\s•·*\-–—>»o]+\s*/, "").replace(/^\d{1,2}\s*[.)\-–]\s+/, "");
+    const m = l.match(RE_SERIES);
+    const low = l.toLowerCase();
+    const cabecalho = !m && (/^(treino|ficha|dia)\b/i.test(l) || /:\s*$/.test(l) || /^[A-E]\s*[-–:)]/.test(l) || DIAS_RE.some(([n]) => low.startsWith(n)) || (l === l.toUpperCase() && /[A-ZÀ-Ú]{3}/.test(l) && l.length < 40));
+    if (cabecalho) { novo(l.replace(/:\s*$/, "")); continue; }
+    if (m) {
+      const nome = l.slice(0, m.index).replace(/[\s:–\-,.]+$/, "").trim();
+      const resto = l.slice(m.index + m[0].length).replace(/^[\s:–\-,.()]+/, "").replace(/[()]+$/, "").trim();
+      const series = `${m[1]}×${m[2].replace(/(\d)\s*(?:-|–|a|\/)\s*(\d)/, "$1–$2").replace(/\s+/g, " ").trim()}`;
+      if (!nome) continue;
+      if (!atual) novo("Treino importado");
+      atual.ex.push([nome[0].toUpperCase() + nome.slice(1), series, resto, ""]);
+    } else if (atual && /[a-zà-ú]{3}/i.test(l) && l.length <= 60 && !/^(obs|observa|descanso|intervalo|aquecimento|nome|aluno|professor|data|academia)/i.test(l)) {
+      atual.ex.push([l[0].toUpperCase() + l.slice(1), "", "", ""]);
+    }
+  }
+  return treinos.filter((t) => t.ex.length);
+}
+
+function importar() {
+  const m = modal(`<h2>Ler meu treino</h2>
+    <p class="pequeno muted">A leitura acontece no seu celular. Na primeira vez demora um pouquinho para preparar.</p>
+    <div style="display:grid;gap:10px;margin-top:14px">
+      <label class="btn prim">📷 Tirar foto da ficha<input type="file" accept="image/*" capture="environment" class="sr" data-arq></label>
+      <label class="btn">🖼️ Escolher print ou foto<input type="file" accept="image/*" class="sr" data-arq></label>
+      <label class="btn">📄 Arquivo (PDF ou texto)<input type="file" accept="application/pdf,text/plain,.txt,.pdf" class="sr" data-arq></label>
+      <button class="btn" id="im-colar">📋 Colar o texto do treino</button>
+      <button class="btn" data-fechar>Cancelar</button></div>`);
+  $$("[data-arq]", m.el).forEach((inp) => inp.addEventListener("change", async () => {
+    const arq = inp.files?.[0];
+    if (!arq) return;
+    m.fechar();
+    const p = modal(`<h2>Lendo seu treino...</h2><p id="im-prog" aria-live="polite">Preparando</p><div class="barra" style="background:var(--bege)"><i id="im-barra" style="width:0%"></i></div>
+      <p class="pequeno muted">Não feche o app enquanto lê.</p>`);
+    const prog = (n) => { const a = $("#im-prog"), b = $("#im-barra"); if (a) a.textContent = `${n}%`; if (b) b.style.width = `${n}%`; };
+    try {
+      let texto;
+      if (arq.type === "application/pdf" || /\.pdf$/i.test(arq.name)) texto = await textoDoPdf(arq, prog);
+      else if (arq.type.startsWith("text/") || /\.txt$/i.test(arq.name)) texto = await arq.text();
+      else texto = await ocr(arq, prog);
+      p.fechar();
+      revisarImportacao(texto);
+    } catch (e) {
+      console.warn(e);
+      p.fechar();
+      aviso(navigator.onLine === false ? "Na primeira leitura precisa de internet. Conecte e tente de novo." : "Não consegui ler esse arquivo. Tente outra foto ou cole o texto.");
+    }
+  }));
+  $("#im-colar", m.el).addEventListener("click", () => { m.fechar(); revisarImportacao(""); });
+}
+
+function revisarImportacao(texto) {
+  abrirTela(`<h1>Conferir treino</h1>
+    <p class="muted" style="margin:6px 0 12px">${texto ? "Confira o texto que o app leu. Se tiver algo errado, corrija aqui que a lista embaixo se atualiza." : "Cole ou escreva o seu treino. Um exercício por linha, com séries (ex: Agachamento 4x12)."}</p>
+    <label class="label" for="im-texto">Texto do treino</label>
+    <textarea class="input" id="im-texto" rows="9" placeholder="Treino A - pernas&#10;Agachamento 4x12&#10;Leg press 3x15&#10;&#10;Treino B - costas&#10;Puxada frontal 4x10">${esc(texto)}</textarea>
+    <p class="pequeno muted" style="margin-top:6px">Dica: escreva o nome do treino numa linha (Treino A, Segunda, Dia 1) e os exercícios embaixo.</p>
+    <div id="im-previa" style="margin-top:16px"></div>
+    <div style="display:grid;gap:10px;margin-top:16px">
+      <button class="btn prim" id="im-add">Adicionar ao meu plano</button>
+      ${meusTreinos().length ? `<button class="btn" id="im-subst">Substituir meu plano atual</button>` : ""}
+    </div>`, "importar");
+  const tela = $("#tela");
+  let achados = [];
+  const atualizar = () => {
+    achados = lerTextoTreino($("#im-texto", tela).value);
+    const total = achados.reduce((t, x) => t + x.ex.length, 0);
+    $("#im-previa", tela).innerHTML = achados.length
+      ? `<p><b>Encontrei ${plural(achados.length, "treino", "treinos")} e ${plural(total, "exercício", "exercícios")}:</b></p>${achados.map((t, i) => `
+        <div class="card ${["", "creme", "azul"][i % 3]}" style="margin-top:10px;background:var(--${["rosa-c", "creme", "azul-c"][i % 3]})"><b>${esc(t.nome)}</b>${t.dia != null ? ` <span class="pequeno">· ${DIAS_NOME[t.dia]}</span>` : ""}
+          <ul style="margin:8px 0 0;padding-left:20px">${t.ex.map(([n, s, d]) => `<li>${esc(n)}${s ? ` <b>${esc(s)}</b>` : ""}${d ? ` <span class="pequeno muted">${esc(d)}</span>` : ""}</li>`).join("")}</ul></div>`).join("")}`
+      : `<div class="card bege"><p>Ainda não achei exercícios. Escreva um por linha, por exemplo: <b>Agachamento 4x12</b>.</p></div>`;
+  };
+  $("#im-texto", tela).addEventListener("input", atualizar);
+  atualizar();
+  if (!texto) $("#im-texto", tela).focus();
+  const gravar = (substituir) => {
+    if (!achados.length) { aviso("Não achei exercícios no texto."); return; }
+    const novos = achados.map((t, i) => ({ id: novoIdTreino() + i, nome: t.nome, emoji: EMOJIS[i % EMOJIS.length], dia: t.dia,
+      ex: t.ex.map(([n, s, d], j) => [n, s, d, `${agora().toString(36)}${i}${j}`]) }));
+    salvarPlano(substituir ? novos : [...meusTreinos(), ...novos]);
+    fecharTela();
+    irPara("treino");
+    aviso(`${plural(novos.length, "treino adicionado", "treinos adicionados")}! Toque num treino para editar.`);
+  };
+  $("#im-add", tela).addEventListener("click", () => gravar(false));
+  $("#im-subst", tela)?.addEventListener("click", () => confirmar("Trocar todos os seus treinos por estes? O histórico de treinos feitos continua.", () => gravar(true), "Substituir"));
+}
 
 // ---------- medalhas e níveis ----------
 const MAT = {
@@ -571,7 +836,7 @@ function rTreino() {
   const pctNiv = nvProx ? Math.max(0, Math.min(100, ((c.xp - nv.xp) / (nvProx.xp - nv.xp)) * 100)) : 100;
   const foto = cfg("foto");
   const diasAno = bissexto(c.ano) ? 366 : 365;
-  const hojeId = TREINOS.find((t) => t.dia === diaSem(h))?.id;
+  const hojeId = meusTreinos().find((t) => t.dia === diaSem(h))?.id;
 
   const nome = cfg("nome");
   $("#aba-treino").innerHTML = `
@@ -632,15 +897,23 @@ function rTreino() {
       </div><span class="seta" aria-hidden="true">›</span>
     </button>
 
-    <h2>Meus treinos</h2>
-    ${TREINOS.map((t) => {
+    <div class="prog-topo" style="margin:26px 0 12px"><h2 style="margin:0">Meus treinos</h2>
+      ${meusTreinos().length ? `<button class="btn peq" data-plano-add>+ Adicionar</button>` : ""}</div>
+    ${meusTreinos().length ? meusTreinos().map((t, i) => {
       const feito = feitoNaSemana(t.id);
-      return `<button class="linha-treino ${t.cor}" data-treino="${t.id}">
+      return `<button class="linha-treino ${CORES_LINHA[i % 3]}" data-treino="${t.id}">
         <span class="emo" aria-hidden="true">${t.emoji}</span>
-        <span class="txt"><b>${esc(t.nome)}</b><small>${t.cross ? "WOD do box" : plural(t.ex.length, "exercício", "exercícios")}</small></span>
+        <span class="txt"><b>${esc(t.nome)}</b><small>${t.cross ? esc(t.sub || "Atividade livre") : plural((t.ex || []).length, "exercício", "exercícios")}${t.dia != null ? ` · ${DIAS_NOME[t.dia]}` : ""}</small></span>
         ${feito ? `<span class="chip-ok">✓ Feito</span>` : t.id === hojeId ? `<span class="chip-hoje">Hoje</span>` : `<span class="seta" aria-hidden="true">›</span>`}
       </button>`;
-    }).join("")}`;
+    }).join("") : `<div class="card creme">
+      <h3>Monte o seu treino</h3>
+      <p style="margin:6px 0 14px">Escreva os treinos da semana ou mande uma foto, print ou arquivo da sua ficha que o app lê e organiza para você.</p>
+      <div style="display:grid;gap:10px">
+        <button class="btn prim" data-importar>📷 Ler foto, print ou arquivo</button>
+        <button class="btn" data-plano-novo>✍️ Escrever meu treino</button>
+        <button class="btn" data-plano-modelo>Usar um modelo pronto</button>
+      </div></div>`}`;
   void foto;
   $("#form-nome")?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -679,7 +952,7 @@ function fecharTela() {
 }
 
 function abrirTreino(id) {
-  const t = TREINOS.find((x) => x.id === id);
+  const t = meusTreinos().find((x) => x.id === id);
   if (!t) return;
   const seg = segundaDe(hoje());
   const feito = feitoNaSemana(t.id);
@@ -692,13 +965,13 @@ function abrirTreino(id) {
     <h1>${t.emoji} ${esc(t.nome)}</h1>
     ${t.foco ? `<p class="muted" style="margin-top:6px">${esc(t.foco)}</p>` : ""}
     ${feito ? `<p class="aviso-ok">✓ Treino concluído nesta semana</p>` : ""}
-    ${t.cross ? `<div class="card creme" style="margin-top:18px"><h3>Hoje é dia de Cross</h3>
-      <p style="margin-top:8px">Faça o WOD do seu box e toque em <b>Concluir treino de hoje</b> quando terminar. O Cross já trabalha ombro, perna, braço e cardio.</p></div>`
+    ${t.cross ? `<div class="card creme" style="margin-top:18px"><h3>${esc(t.tituloLivre || "Atividade de hoje")}</h3>
+      <p style="margin-top:8px">${esc(t.texto || "Faça a sua atividade")} Toque em <b>Concluir treino de hoje</b> quando terminar.</p></div>`
     : `<p style="margin:16px 0 4px;font-weight:700" id="prog-ex">${feitos()} de ${total} exercícios feitos</p>
       <div class="barra" style="background:var(--bege)"><i id="barra-ex" style="width:${(feitos() / total) * 100}%"></i></div>
       <p class="pequeno muted" style="margin-bottom:14px">Descanso sugerido: 45 a 75 segundos entre as séries.</p>
-      ${t.ex.map(([nome, series, dica], i) => {
-        const exId = `${t.id}-${i}`;
+      ${(t.ex || []).map(([nome, series, dica, eid], i) => {
+        const exId = `${t.id}-${eid ?? i}`;
         const ok = marcados.includes(i);
         return `<div class="ex ${ok ? "ok" : ""}">
           <label class="caixa"><input type="checkbox" data-ck="${i}" ${ok ? "checked" : ""} ${feito ? "disabled" : ""} aria-label="Fiz ${esc(nome)}"><span aria-hidden="true">✓</span></label>
@@ -707,7 +980,9 @@ function abrirTreino(id) {
         </div>`;
       }).join("")}
       <p class="pequeno muted" style="margin:4px 0 16px">${esc(t.cardio || "")}</p>`}
-    <button class="btn prim cheio" id="concluir" ${feito ? "disabled" : ""}>${feito ? "Treino concluído nesta semana" : "Concluir treino de hoje"}</button>`, "treino");
+    <button class="btn prim cheio" id="concluir" ${feito ? "disabled" : ""}>${feito ? "Treino concluído nesta semana" : "Concluir treino de hoje"}</button>
+    <button class="btn cheio" id="editar-treino" style="margin-top:10px">✏️ Editar este treino</button>`, "treino");
+  $("#editar-treino").addEventListener("click", () => editarTreinoPlano(t.id));
 
   const tela = $("#tela");
   $$("[data-ck]", tela).forEach((c) => c.addEventListener("change", () => {
@@ -1067,7 +1342,7 @@ function calendario() {
   for (let d = 1; d <= diasMes; d++) {
     const iso = `${calMes}-${pad(d)}`;
     const ids = pd[iso] || [];
-    const principal = ids.some((id) => TREINOS.some((t) => t.id === id));
+    const principal = ids.some((id) => !EXTRAS.some((e) => e.id === id));
     const extras = ids.filter((id) => EXTRAS.some((e) => e.id === id));
     const ausente = !ids.length && iso < h && diaSem(iso) !== 0 && primeiro && iso >= primeiro;
     const cls = [ids.length ? "treinou" : "", ausente ? "ausente" : "", iso === h ? "hoje" : ""].join(" ");
@@ -1091,7 +1366,7 @@ function abrirDia(iso) {
     <input class="input" type="date" id="dia-data" value="${iso}" max="${hoje()}">
     <label class="label" for="dia-tipo">Treino</label>
     <select class="input" id="dia-tipo">
-      <optgroup label="Treinos da semana">${TREINOS.map((t) => `<option value="${t.id}">${t.emoji} ${esc(t.nome)}</option>`).join("")}</optgroup>
+      <optgroup label="Treinos da semana">${meusTreinos().map((t) => `<option value="${t.id}">${t.emoji} ${esc(t.nome)}</option>`).join("")}</optgroup>
       <optgroup label="Extras">${EXTRAS.map((e) => `<option value="${e.id}">${e.emoji} ${e.nome}</option>`).join("")}</optgroup>
     </select>
     <div class="acoes"><button class="btn" data-fechar>Fechar</button><button class="btn prim" id="dia-add">Adicionar</button></div>`);
@@ -1195,85 +1470,6 @@ function rEvolucao() {
 }
 
 // =====================================================================
-// ABA ALIMENTAÇÃO
-// =====================================================================
-const PROTEINAS = [
-  ["Peito de frango grelhado", "100 g", 31], ["Ovo inteiro", "1 unidade (50 g)", 6], ["Claras de ovo", "3 claras", 11],
-  ["Atum em lata (água)", "1 lata drenada (120 g)", 26], ["Patinho moído", "100 g", 27], ["Tilápia grelhada", "100 g", 26],
-  ["Whey protein", "1 scoop (30 g)", 24], ["Iogurte natural desnatado", "1 pote (170 g)", 7], ["Queijo cottage", "100 g", 11],
-  ["Queijo minas frescal", "2 fatias (50 g)", 9], ["Leite desnatado", "1 copo (200 ml)", 6], ["Feijão cozido", "1 concha (100 g)", 5],
-  ["Lentilha cozida", "100 g", 9], ["Tofu", "100 g", 8],
-];
-const KCAL = {
-  "Arroz branco cozido": 128, "Arroz integral cozido": 124, "Feijão cozido": 76, "Lentilha cozida": 93, "Frango grelhado": 159,
-  "Patinho moído cozido": 219, "Ovo cozido": 146, "Clara de ovo": 52, "Atum em lata (água)": 116, "Tilápia grelhada": 128,
-  "Salmão grelhado": 211, "Batata-doce cozida": 77, "Batata inglesa cozida": 52, "Mandioca cozida": 125, "Macarrão cozido": 158,
-  "Cuscuz de milho cozido": 113, "Tapioca (goma)": 240, "Pão francês": 300, "Pão integral": 253, "Aveia": 394, "Granola": 421,
-  "Banana": 98, "Maçã": 56, "Mamão": 40, "Morango": 30, "Abacate": 96, "Melancia": 33, "Manga": 64, "Uva": 53,
-  "Iogurte natural": 51, "Iogurte grego tradicional": 110, "Leite integral": 61, "Leite desnatado": 35, "Queijo minas frescal": 264,
-  "Queijo muçarela": 330, "Requeijão light": 180, "Whey protein": 400, "Azeite de oliva": 884, "Pasta de amendoim": 588,
-  "Castanha-do-pará": 643, "Brócolis cozido": 25, "Alface": 11, "Tomate": 15, "Cenoura crua": 34, "Abobrinha cozida": 15,
-  "Chocolate ao leite": 540, "Pizza de muçarela": 280, "Hambúrguer de carne": 250, "Batata frita": 312, "Açúcar": 387,
-};
-function rAlimentacao() {
-  const ult = [...medidas()].reverse().find((m) => m.peso)?.peso;
-  $("#aba-alimentacao").innerHTML = `
-    <h1>Alimentação</h1>
-    <p class="muted" style="margin-top:6px">Orientação geral. Não substitui o acompanhamento de uma nutricionista.</p>
-
-    <div class="card rosa" style="margin-top:16px">
-      <h3>Sua meta de proteína</h3>
-      ${ult ? `<p class="resultado" style="text-align:left">${Math.round(ult * 1.6)} a ${Math.round(ult * 2.2)} g por dia</p>
-        <p>Com ${num(ult)} kg, a conta é 1,6 a 2,2 g de proteína por kg de peso. Proteína ajuda a manter e construir músculo enquanto você perde gordura e dá mais saciedade. Divida ao longo do dia, em todas as refeições.</p>`
-        : `<p style="margin-top:8px">Registre seu peso na aba Medidas. A meta é de 1,6 a 2,2 g de proteína por kg do seu peso atual.</p>`}
-    </div>
-
-    <div class="card">
-      <h3>Sugestões de proteína</h3>
-      <table class="tabela" style="margin-top:8px"><tbody>
-        ${PROTEINAS.map(([n, q, g]) => `<tr><td><b>${n}</b><br><span class="pequeno muted">${q}</span></td><td>${g} g</td></tr>`).join("")}
-      </tbody></table>
-    </div>
-
-    <h2>Um dia de exemplo</h2>
-    <p class="muted" style="margin:-4px 0 12px">Déficit leve, entre 1.400 e 1.600 kcal.</p>
-    <div class="refeicao" style="background:var(--creme)"><h3>Café da manhã · ~350 a 400 kcal</h3>
-      <ul><li>2 ovos mexidos</li><li>1 fatia de pão integral (50 g)</li><li>1 fatia de mamão (150 g)</li><li>Café sem açúcar ou com adoçante</li></ul>
-      <p class="troca"><b>Troca:</b> 1 iogurte natural + 2 colheres de aveia (30 g) + 1 fruta.</p></div>
-    <div class="refeicao" style="background:var(--azul-c)"><h3>Almoço · ~450 a 500 kcal</h3>
-      <ul><li>120 g de frango grelhado</li><li>4 colheres de arroz integral (100 g)</li><li>1 concha de feijão (80 g)</li><li>Salada à vontade com 1 colher de chá de azeite</li></ul>
-      <p class="troca"><b>Troca:</b> frango por peixe ou patinho; arroz por 120 g de batata-doce.</p></div>
-    <div class="refeicao" style="background:var(--rosa-c)"><h3>Lanche · ~200 a 250 kcal</h3>
-      <ul><li>1 iogurte natural (170 g)</li><li>1 fruta pequena</li></ul>
-      <p class="troca"><b>Troca:</b> 1 scoop de whey com 1 banana, ou 2 ovos cozidos com 1 fruta.</p></div>
-    <div class="refeicao" style="background:var(--bege)"><h3>Jantar · ~350 a 400 kcal</h3>
-      <ul><li>Omelete de 2 ovos com legumes</li><li>Salada verde à vontade</li><li>1 fatia de queijo minas (30 g)</li></ul>
-      <p class="troca"><b>Troca:</b> 120 g de peixe com legumes, ou sopa de legumes com frango desfiado.</p></div>
-
-    <div class="card" style="margin-top:20px">
-      <h3>Calculadora de calorias</h3>
-      <label class="label" for="cal-ali">Alimento</label>
-      <input class="input" id="cal-ali" list="lista-ali" placeholder="Ex: arroz, maçã, atum" autocomplete="off">
-      <datalist id="lista-ali">${Object.keys(KCAL).map((k) => `<option value="${k}">`).join("")}</datalist>
-      <label class="label" for="cal-g">Quantidade (g)</label>
-      <input class="input" id="cal-g" inputmode="decimal" value="100">
-      <p class="resultado" id="cal-res" aria-live="polite">-</p>
-      <p class="pequeno muted" id="cal-info" style="text-align:center">Valores aproximados por 100 g.</p>
-    </div>`;
-  const calcular = () => {
-    const termo = $("#cal-ali").value.trim().toLowerCase();
-    const g = lerNum($("#cal-g").value) || 0;
-    const sem = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-    const achado = termo ? Object.keys(KCAL).find((k) => sem(k) === sem(termo)) || Object.keys(KCAL).find((k) => sem(k).includes(sem(termo))) : null;
-    if (!achado) { $("#cal-res").textContent = termo ? "?" : "-"; $("#cal-info").textContent = termo ? "Não achei esse alimento. Tente outro nome." : "Valores aproximados por 100 g."; return; }
-    $("#cal-res").textContent = `${Math.round((KCAL[achado] * g) / 100)} kcal`;
-    $("#cal-info").textContent = `${num(g, 0)} g de ${achado.toLowerCase()} (${KCAL[achado]} kcal a cada 100 g)`;
-  };
-  $("#cal-ali").addEventListener("input", calcular);
-  $("#cal-g").addEventListener("input", calcular);
-}
-
-// =====================================================================
 // CONTA (login) e NUVEM. Tudo fica salvo no celular na hora e vai para
 // a conta logo em seguida. Mescla item a item pelo mais recente, então
 // usar em dois aparelhos não apaga nada.
@@ -1339,6 +1535,7 @@ const conta = {
     const txt = await r.text();
     return txt ? JSON.parse(txt) : null;
   },
+  rpc(nome, args) { return this.req(`/rest/v1/rpc/${nome}`, { method: "POST", body: JSON.stringify(args) }); },
   async carregarUsuario() {
     const u = await this.req("/auth/v1/user");
     this.s.uid = u.id; this.s.email = u.email; this.guardar();
@@ -1358,19 +1555,18 @@ const nuvem = {
     this.ocupado = true;
     try {
       const antes = JSON.stringify(S);
-      const l = await conta.req("/rest/v1/ctl_central_treino?select=estado");
-      const remoto = l?.[0]?.estado;
+      const remoto = await conta.rpc("ctl_ler_estado", { p_aparelho: APARELHO });
       if (remoto && remoto.reg) { S = mesclar(S, remoto); gravarLocal(); }
       await fotosNuvem();
-      await conta.req("/rest/v1/ctl_central_treino?on_conflict=user_id", {
-        method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({ estado: S, updated_at: new Date().toISOString() }),
-      });
+      await conta.rpc("ctl_salvar_estado", { p_aparelho: APARELHO, p_estado: S });
       this.estado = "ok"; this.msg = ""; this.ult = new Date();
       if (JSON.stringify(S) !== antes) renderTudo(true);
+      if (situacao.admin) contarPendentes();
     } catch (e) {
       console.warn(e);
       if (e instanceof SessaoExpirada) { conta.s = null; conta.guardar(); mostrarEntrada("Sua sessão expirou. Entre de novo, seus dados continuam guardados."); return; }
+      if (/outro_aparelho/.test(String(e.message))) { conta.s = null; conta.guardar(); mostrarEntrada("Sua conta foi aberta em outro aparelho. Cada conta fica aberta em um aparelho por vez."); return; }
+      if (/acesso_nao_liberado/.test(String(e.message))) { verificarAcesso(); return; }
       this.estado = "erro";
       this.msg = /42P01|relation|does not exist|Bucket not found/i.test(String(e.message)) ? "O armazenamento ainda não foi criado no Supabase." : navigator.onLine === false ? "Sem internet. Salvo no celular, envio quando a conexão voltar." : "Não consegui salvar na conta agora. Está salvo no celular e tento de novo.";
     } finally {
@@ -1573,7 +1769,9 @@ function rPerfil() {
       </form>
       <div class="item-cfg"><div><b>Sair da conta</b><span>Seus dados continuam guardados na conta.</span></div>
         <button class="btn peq" id="pf-sair">Sair</button></div>
-    </div>`;
+    </div>
+    ${situacao.admin ? `<div class="card creme" id="acessos"><h3>Acessos</h3><p class="muted">Carregando...</p></div>` : ""}`;
+  if (situacao.admin) { if (acessos.length) rAcessos(); contarPendentes(); }
   $("#pf-foto").addEventListener("click", editarFoto);
   $("#pf-sync").addEventListener("click", () => nuvem.sincronizar());
   $("#pf-form-nome").addEventListener("submit", (e) => {
@@ -1596,6 +1794,7 @@ function rPerfil() {
     clearTimeout(nuvem.timer);
     await nuvem.sincronizar();
     await conta.sair();
+    guardarSituacao({});
     mostrarEntrada();
   }, "Sair"));
 }
@@ -1604,7 +1803,7 @@ function rPerfil() {
 // navegação e eventos
 // =====================================================================
 let aba = (() => { try { return localStorage.getItem("central_treino_aba") || "treino"; } catch { return "treino"; } })();
-const RENDER = { treino: rTreino, medidas: rMedidas, evolucao: rEvolucao, alimentacao: rAlimentacao, fotos: rFotos, perfil: rPerfil };
+const RENDER = { treino: rTreino, medidas: rMedidas, evolucao: rEvolucao, fotos: rFotos, perfil: rPerfil };
 function irPara(nova) {
   if (!RENDER[nova]) nova = "treino";
   aba = nova;
@@ -1639,6 +1838,10 @@ document.addEventListener("click", (e) => {
     return;
   }
   if ((x = t.closest("[data-dia]"))) return abrirDia(x.dataset.dia);
+  if (t.closest("[data-plano-add]")) return menuAdicionar();
+  if (t.closest("[data-importar]")) return importar();
+  if (t.closest("[data-plano-novo]")) return editarTreinoPlano(null);
+  if (t.closest("[data-plano-modelo]")) return usarModelo();
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#tela").hidden && !$(".fundo") && !$(".festa")) { fecharTela(); RENDER[aba](); } });
 // Virou o dia ou a semana com o app aberto: atualiza e busca o que mudou.
@@ -1651,7 +1854,7 @@ document.addEventListener("visibilitychange", () => {
 // =====================================================================
 // entrada (login), nova senha e início
 // =====================================================================
-function mostrar(id) { ["carregando", "entrada", "nova-senha", "app"].forEach((x) => { $(`#${x}`).hidden = x !== id; }); }
+function mostrar(id) { ["carregando", "entrada", "nova-senha", "espera", "app"].forEach((x) => { $(`#${x}`).hidden = x !== id; }); }
 let modoEntrada = "entrar";
 function mostrarEntrada(msg = "") {
   fecharTela();
@@ -1702,11 +1905,11 @@ $("#form-entrar").addEventListener("submit", async (e) => {
       er.textContent = "Se esse e-mail tiver conta, chega um link para criar uma senha nova.";
       er.hidden = false;
     } else if (modoEntrada === "criar") {
-      if (await conta.cadastrar(email, senha)) await entrarApp();
+      if (await conta.cadastrar(email, senha)) await entrarApp(true);
       else { er.style.color = "var(--verde)"; er.textContent = "Conta criada! Confirme pelo link que chegou no seu e-mail e depois entre."; er.hidden = false; modoEntrada = "entrar"; }
     } else {
       await conta.entrar(email, senha);
-      await entrarApp();
+      await entrarApp(true);
     }
   } catch (err) { console.warn(err); er.textContent = traduzErro(err); er.hidden = false; }
   finally { bt.disabled = false; bt.textContent = rotulo === "Aguarde..." ? "Entrar" : rotulo; }
@@ -1715,11 +1918,64 @@ $("#form-nova").addEventListener("submit", async (e) => {
   e.preventDefault();
   const s = $("#ns-senha").value, er = $("#ns-erro");
   if (s.length < 6) { er.textContent = "A senha precisa ter pelo menos 6 caracteres."; er.hidden = false; return; }
-  try { await conta.trocarSenha(s); aviso("Senha nova salva!"); await entrarApp(); }
+  try { await conta.trocarSenha(s); aviso("Senha nova salva!"); await entrarApp(true); }
   catch (err) { console.warn(err); er.textContent = "O link expirou. Peça outro em Esqueci minha senha."; er.hidden = false; }
 });
 
-async function entrarApp() {
+// ---------- liberação de acesso ----------
+// Id deste aparelho: cada conta fica aberta em um aparelho por vez.
+const APARELHO = (() => {
+  try {
+    let d = localStorage.getItem("central_treino_aparelho");
+    if (!d) { d = `a${agora().toString(36)}${Math.random().toString(36).slice(2, 10)}`; localStorage.setItem("central_treino_aparelho", d); }
+    return d;
+  } catch { return "sem-armazenamento"; }
+})();
+let situacao = (() => { try { return JSON.parse(localStorage.getItem("central_treino_situacao")) || {}; } catch { return {}; } })();
+function guardarSituacao(s) { situacao = s || {}; try { localStorage.setItem("central_treino_situacao", JSON.stringify(situacao)); } catch {} }
+
+// Mostra a tela certa: app, aguardando liberação ou bloqueada.
+function aplicarSituacao(s) {
+  if (s.status === "liberado" && s.aparelho_ok === false) {
+    conta.s = null; conta.guardar();
+    mostrarEntrada("Sua conta foi aberta em outro aparelho. Cada conta fica aberta em um aparelho por vez.");
+    return false;
+  }
+  if (s.status === "pendente" || s.status === "bloqueado" || s.status === "sem_conta") {
+    $("#espera-titulo").textContent = s.status === "bloqueado" ? "Acesso bloqueado" : "Aguardando liberação";
+    $("#espera-texto").textContent = s.status === "bloqueado"
+      ? "O acesso desta conta foi bloqueado. Fale com quem te passou o app."
+      : "Sua conta foi criada! Agora é só esperar a liberação. Assim que for liberada, é só abrir o app de novo.";
+    $("#espera-email").textContent = conta.s?.email || "";
+    $("#espera-verificar").hidden = s.status === "bloqueado";
+    mostrar("espera");
+    return false;
+  }
+  return true;
+}
+async function verificarAcesso(login = false) {
+  try {
+    const s = await conta.rpc(login ? "ctl_entrar_aparelho" : "ctl_situacao", login ? { p_aparelho: APARELHO } : { p_aparelho: APARELHO, p_nome: cfg("nome") || null });
+    guardarSituacao(s);
+    return aplicarSituacao(s);
+  } catch (e) {
+    if (e instanceof SessaoExpirada) throw e;
+    console.warn(e);
+    // Sem internet: segue com a última situação conhecida deste aparelho.
+    if (situacao.status) return aplicarSituacao(situacao);
+    throw e;
+  }
+}
+$("#espera-verificar").addEventListener("click", async () => {
+  const b = $("#espera-verificar");
+  b.disabled = true; b.textContent = "Verificando...";
+  try { if (await verificarAcesso()) await abrirApp(); else aviso("Ainda não foi liberada."); }
+  catch { aviso("Não consegui verificar. Confira a internet."); }
+  finally { b.disabled = false; b.textContent = "Verificar de novo"; }
+});
+$("#espera-sair").addEventListener("click", async () => { await conta.sair(); guardarSituacao({}); mostrarEntrada(); });
+
+async function entrarApp(login = false) {
   if (!conta.s.uid) await conta.carregarUsuario();
   CHAVE = `central_treino_v1:${conta.s.uid}`;
   S = carregar();
@@ -1728,9 +1984,63 @@ async function entrarApp() {
     const antigo = JSON.parse(localStorage.getItem("central_treino_v1") || "null");
     if (antigo?.reg) { S = mesclar(S, { ...vazio(), ...antigo }); gravarLocal(); localStorage.removeItem("central_treino_v1"); }
   } catch {}
+  if (!(await verificarAcesso(login))) return;
+  await abrirApp();
+}
+async function abrirApp() {
   mostrar("app");
+  // Quem já treinava pelo plano antigo (fixo) continua com ele.
+  if (cfg("plano") == null && regs().some((r) => MODELO.some((t) => t.id === r.id))) { setCfg("plano", modeloCopia()); gravarLocal(); }
   irPara(aba);
-  nuvem.sincronizar();
+  await nuvem.sincronizar();
+  if (cfg("plano") == null && regs().some((r) => MODELO.some((t) => t.id === r.id))) { setCfg("plano", modeloCopia()); salvar(); renderTudo(); }
+}
+
+// ---------- painel da administradora (aba Perfil) ----------
+let acessos = [], filtroAcesso = "pendente";
+async function contarPendentes() {
+  try {
+    acessos = (await conta.req("/rest/v1/ctl_acessos?select=*&order=created_at.desc")) || [];
+    const n = acessos.filter((a) => a.status === "pendente").length;
+    const b = $('.nav [data-ir="perfil"]');
+    let badge = $(".badge", b);
+    if (!badge) { badge = document.createElement("span"); badge.className = "badge"; b.appendChild(badge); }
+    badge.textContent = n; badge.hidden = !n;
+    badge.setAttribute("aria-label", `${n} pedido(s) de acesso`);
+    if (aba === "perfil") rAcessos();
+  } catch (e) { console.warn(e); }
+}
+function rAcessos() {
+  const box = $("#acessos");
+  if (!box) return;
+  const dataHora = (iso) => { if (!iso) return "nunca"; const d = new Date(iso); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} às ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const outros = acessos.filter((a) => a.user_id !== conta.s?.uid);
+  const cont = (s) => outros.filter((a) => a.status === s).length;
+  const lista = outros.filter((a) => a.status === filtroAcesso);
+  box.innerHTML = `<h3>Acessos</h3>
+    <p class="pequeno muted" style="margin:4px 0 12px">Quem cria conta só entra depois que você libera. Cada conta fica aberta em um aparelho por vez.</p>
+    <div class="chips" role="group" aria-label="Filtrar acessos">${[["pendente", "Aguardando"], ["liberado", "Liberadas"], ["bloqueado", "Bloqueadas"]].map(([v, t]) =>
+      `<button class="chip rosa" data-fa="${v}" aria-pressed="${v === filtroAcesso}">${t} ${cont(v)}</button>`).join("")}</div>
+    ${lista.length ? lista.map((a) => `<div class="item-cfg" style="flex-wrap:wrap">
+      <div style="flex:1;min-width:190px"><b>${esc(a.nome || a.email)}</b>${a.nome ? `<span>${esc(a.email)}</span>` : ""}
+        <span>Criou a conta em ${dataHora(a.created_at)} · último acesso ${dataHora(a.ultimo_acesso)}</span>
+        ${a.trocas ? `<span style="${a.trocas >= 3 ? "color:var(--verm);font-weight:700" : ""}">Trocou de aparelho ${plural(a.trocas, "vez", "vezes")}${a.trocas >= 3 ? ": pode estar compartilhando o login" : ""}</span>` : ""}</div>
+      <div style="display:flex;gap:8px">${a.status !== "liberado" ? `<button class="btn peq azul" data-st="liberado" data-u="${a.user_id}">Liberar</button>` : ""}
+        ${a.status !== "bloqueado" ? `<button class="btn peq" data-st="bloqueado" data-u="${a.user_id}" style="color:var(--verm)">${a.status === "pendente" ? "Recusar" : "Bloquear"}</button>` : ""}</div>
+    </div>`).join("") : `<p class="muted" style="margin-top:12px">${filtroAcesso === "pendente" ? "Ninguém aguardando liberação." : "Nenhuma conta aqui."}</p>`}`;
+  $$("[data-fa]", box).forEach((b) => b.addEventListener("click", () => { filtroAcesso = b.dataset.fa; rAcessos(); }));
+  $$("[data-st]", box).forEach((b) => b.addEventListener("click", () => {
+    const a = acessos.find((x) => x.user_id === b.dataset.u);
+    const fazer = async () => {
+      try {
+        await conta.rpc("ctl_definir_status", { p_user: a.user_id, p_status: b.dataset.st });
+        aviso(b.dataset.st === "liberado" ? `${a.nome || a.email} liberada!` : "Acesso bloqueado.");
+        contarPendentes();
+      } catch (e) { console.warn(e); aviso("Não consegui mudar o acesso agora."); }
+    };
+    if (b.dataset.st === "bloqueado") confirmar(`Bloquear o acesso de ${a.nome || a.email}? Ela sai do app na próxima vez que abrir.`, fazer, "Bloquear");
+    else fazer();
+  }));
 }
 
 async function iniciar() {
@@ -1743,7 +2053,7 @@ async function iniciar() {
     history.replaceState(null, "", location.pathname);
     try { await conta.carregarUsuario(); } catch { conta.s = null; conta.guardar(); return mostrarEntrada("O link expirou. Peça outro."); }
     if (h.get("type") === "recovery") return mostrar("nova-senha");
-    return entrarApp();
+    return entrarApp(true);
   }
   if (h.get("error_description")) { history.replaceState(null, "", location.pathname); return mostrarEntrada("O link expirou. Peça outro."); }
   if (!conta.s) return mostrarEntrada();
