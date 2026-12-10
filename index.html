@@ -1168,33 +1168,35 @@ function imc(peso, alt) {
   return { v, cl };
 }
 
-// ---------- boneco: foto da mulher ou do homem com os pontos de medida ----------
-// Pontos e etiquetas em pixels da foto recortada (1000 de altura).
+// ---------- boneco: foto da mulher ou do homem com as linhas de medida ----------
+// Em pixels da foto (1000 de altura): linha de cada medida [y, x inicial, x final]
+// e a altura da etiqueta. "direito/direita" é o lado da pessoa (esquerda da foto).
 const FIG = {
-  f: { img: "corpo-mulher.jpg", w: 321,
-    pts: { braco_d: [58, 279], torax: [163, 283], braco: [267, 283], cintura: [108, 393], abdomen: [218, 407], quadril: [71, 490],
-      coxa_d: [83, 622], coxa: [241, 629], panturrilha_d: [77, 798], panturrilha: [247, 797] } },
-  m: { img: "corpo-homem.jpg", w: 347,
-    pts: { braco_d: [47, 276], torax: [169, 272], braco: [290, 279], cintura: [102, 401], abdomen: [237, 400], quadril: [77, 512],
-      coxa_d: [89, 632], coxa: [257, 632], panturrilha_d: [89, 800], panturrilha: [255, 799] } },
+  f: { img: "corpo-mulher.jpg", w: 353,
+    med: { braco_d: [280, 46, 91], torax: [265, 95, 262], braco: [280, 262, 308], cintura: [375, 112, 243], abdomen: [400, 105, 250],
+      quadril: [490, 65, 290], coxa_d: [600, 62, 170], coxa: [600, 185, 290], panturrilha_d: [790, 80, 135], panturrilha: [790, 218, 273] },
+    lab: { braco_d: 200, torax: 285, cintura: 368, quadril: 490, coxa_d: 600, panturrilha_d: 790, braco: 270, abdomen: 405, coxa: 600, panturrilha: 790 } },
+  m: { img: "corpo-homem.jpg", w: 392,
+    med: { braco_d: [300, 45, 100], torax: [275, 100, 295], braco: [300, 295, 350], cintura: [385, 118, 275], abdomen: [412, 115, 280],
+      quadril: [500, 85, 305], coxa_d: [640, 92, 190], coxa: [640, 210, 308], panturrilha_d: [790, 92, 145], panturrilha: [790, 247, 300] },
+    lab: { braco_d: 215, torax: 300, cintura: 385, quadril: 500, coxa_d: 640, panturrilha_d: 790, braco: 290, abdomen: 412, coxa: 640, panturrilha: 790 } },
 };
-// Lado de cada etiqueta e quanto ela sobe/desce em relação ao ponto (pixels da foto).
 const ETIQ = {
-  braco_d: ["e", -40, "Braço", "(direito)"], torax: ["e", 32, "Tórax", ""], cintura: ["e", 0, "Cintura", ""], quadril: ["e", 0, "Quadril", ""],
-  coxa_d: ["e", 0, "Coxa", "(direita)"], panturrilha_d: ["e", 0, "Panturrilha", "(direita)"],
-  braco: ["d", -8, "Braço", "(esquerdo)"], abdomen: ["d", 0, "Abdômen", ""], coxa: ["d", 0, "Coxa", "(esquerda)"], panturrilha: ["d", 0, "Panturrilha", "(esquerda)"],
+  braco_d: ["e", "Braço", "(direito)"], torax: ["e", "Tórax", ""], cintura: ["e", "Cintura", ""], quadril: ["e", "Quadril", ""],
+  coxa_d: ["e", "Coxa", "(direita)"], panturrilha_d: ["e", "Panturrilha", "(direita)"],
+  braco: ["d", "Braço", "(esquerdo)"], abdomen: ["d", "Abdômen", ""], coxa: ["d", "Coxa", "(esquerda)"], panturrilha: ["d", "Panturrilha", "(esquerda)"],
 };
 function boneco(sexo, vals = null) {
   const F = FIG[sexo] || FIG.f;
   const W = 360, k = 0.5, H = 1000 * k + 10, iw = F.w * k, ix = (W - iw) / 2, iy = 5;
-  const P = ([x, y]) => [ix + x * k, iy + y * k];
   const bw = 90;
   const fonte = `font-family="Montserrat, sans-serif" text-anchor="middle" fill="#2A0D16"`;
-  const marcas = Object.entries(F.pts).map(([key, pt]) => {
-    const [lado, ly, nome, sub] = ETIQ[key];
+  const marcas = Object.entries(F.med).map(([key, [y, x1, x2]]) => {
+    const [lado, nome, sub] = ETIQ[key];
     const bh = vals ? 38 : sub ? 34 : 26;
-    const [px, py] = P(pt);
-    const cy = iy + (pt[1] + ly) * k;
+    const Y = iy + y * k, X1 = ix + x1 * k, X2 = ix + x2 * k;
+    const px = lado === "e" ? X1 : X2;
+    const cy = iy + F.lab[key] * k;
     const bx = lado === "e" ? 3 : W - bw - 3, by = cy - bh / 2, mx = bx + bw / 2;
     const borda = lado === "e" ? bx + bw : bx;
     const v = vals?.[key];
@@ -1206,13 +1208,15 @@ function boneco(sexo, vals = null) {
       : sub ? `<text x="${mx}" y="${by + 14}" font-size="11.5" font-weight="700" ${fonte}>${nome}</text><text x="${mx}" y="${by + 27}" font-size="10" font-weight="500" ${fonte}>${sub}</text>`
       : `<text x="${mx}" y="${by + 17}" font-size="11.5" font-weight="700" ${fonte}>${nome}</text>`;
     return `<g>
-      <polyline points="${borda},${cy} ${borda + (lado === "e" ? 8 : -8)},${cy} ${px},${py}" fill="none" stroke="#F7A9CE" stroke-width="1.4"/>
-      <circle cx="${px}" cy="${py}" r="4" fill="#fff" stroke="#F7A9CE" stroke-width="1.5"/>
+      <line x1="${X1}" y1="${Y}" x2="${X2}" y2="${Y}" stroke="#2A0D16" stroke-opacity=".35" stroke-width="3.6" stroke-linecap="round"/>
+      <line x1="${X1}" y1="${Y}" x2="${X2}" y2="${Y}" stroke="#fff" stroke-width="2" stroke-dasharray="5 3.5"/>
+      <polyline points="${borda},${cy} ${borda + (lado === "e" ? 8 : -8)},${cy} ${px},${Y}" fill="none" stroke="#F7A9CE" stroke-width="1.5"/>
+      <circle cx="${px}" cy="${Y}" r="4" fill="#fff" stroke="#F28BBE" stroke-width="1.8"/>
       <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10" fill="${vals && !tem ? "#F3D6E4" : "#F9BCD8"}"/>
       ${texto}
     </g>`;
   }).join("");
-  const desc = vals ? `Corpo com as medidas: ${Object.keys(F.pts).map((key) => `${nomeCampo(key)} ${vals[key] != null ? num(vals[key]) + " cm" : "sem medida"}`).join(", ")}`
+  const desc = vals ? `Corpo com as medidas: ${Object.keys(F.med).map((key) => `${nomeCampo(key)} ${vals[key] != null ? num(vals[key]) + " cm" : "sem medida"}`).join(", ")}`
     : "Foto do corpo mostrando onde medir tórax, cintura, abdômen, quadril, braços, coxas e panturrilhas";
   return `<svg class="boneco" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}">
     <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="20" fill="#fff" stroke="#F3D6E4"/>
@@ -1365,13 +1369,12 @@ function calendario() {
     const ausente = !ids.length && iso < h && diaSem(iso) !== 0 && primeiro && iso >= primeiro;
     const cls = [ids.length ? "treinou" : "", ausente ? "ausente" : "", iso === h ? "hoje" : ""].join(" ");
     const desc = ids.length ? ids.map((id) => infoReg(id).nome).join(", ") : ausente ? "sem treino" : "";
-    cel += `<button class="${cls}" data-dia="${iso}" aria-label="${d} de ${MESES[m - 1]}${desc ? ": " + desc : ""}">${d}<small aria-hidden="true">${principal ? "✓" : ""}${extras.map((id) => infoReg(id).emoji).join("")}</small></button>`;
+    cel += `<button class="${cls}" data-dia="${iso}" aria-label="${d} de ${MESES[m - 1]}${desc ? ": " + desc : ""}">${d}</button>`;
   }
   return `
     <div class="cal-nav"><button data-cal="-1" aria-label="Mês anterior">‹</button><b>${MESES[m - 1]} ${a}</b><button data-cal="1" aria-label="Próximo mês">›</button></div>
     <div class="cal">${["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((s) => `<span class="sem">${s}</span>`).join("")}${cel}</div>
-    <div class="legenda"><span><i style="background:var(--azul)"></i>Treinou</span><span><i style="background:var(--verm-c);border:1px solid var(--verm)"></i>Ausência</span>
-      <span>✓ Treino da planilha</span><span>⚡🏊‍♀️💃 Treino adicional</span></div>
+    <div class="legenda"><span><i style="background:var(--azul)"></i>Treinou</span><span><i style="background:var(--verm-c);border:1px solid var(--verm)"></i>Não treinou</span></div>
     <p class="pequeno muted" style="margin-top:8px">Toque num dia para ver, abrir ou adicionar um treino.</p>
     <button class="btn azul cheio" style="margin-top:14px" data-dia="${h}">+ Adicionar treino</button>`;
 }
@@ -1480,10 +1483,19 @@ function comparativoHtml() {
 
 function rEvolucao() {
   const mp = metaPeso();
-  const focos = cfg("foco", []);
+  const c = calc();
+  const diasAno = bissexto(c.ano) ? 366 : 365;
+  const pctAno = (c.treinos / diasAno) * 100;
   $("#aba-evolucao").innerHTML = `
     <h1>Evolução</h1>
     <div class="card" style="margin-top:16px"><h3 style="margin-bottom:12px">Calendário de treinos</h3><div id="cal-box">${calendario()}</div></div>
+
+    <div class="card azul">
+      <span class="pequeno muted">Treinos em ${c.ano}</span>
+      <p style="margin:6px 0 2px"><b style="font-family:var(--titulo);font-size:48px;line-height:1">${c.treinos}</b><span style="font-size:24px"> / ${diasAno}</span></p>
+      <div class="barra"><i style="width:${Math.max(2, Math.min(100, pctAno))}%"></i></div>
+      <p>${num(pctAno)}% do ano · cada treino feito conta 1 (de qualquer modalidade).</p>
+    </div>
 
     <div class="card creme">
       <h3>Minha meta de peso</h3>
@@ -1492,8 +1504,7 @@ function rEvolucao() {
         <div><label class="label" for="mt-meta">Peso que quero (kg)</label><input class="input" id="mt-meta" inputmode="decimal" value="${mp.meta != null ? String(mp.meta).replace(".", ",") : ""}" placeholder="0"></div>
       </div>
       <button class="btn prim cheio" id="mt-salvar" style="margin-top:16px">Salvar meta</button>
-      ${mp.meta != null && mp.at != null ? `<div class="barra"><i style="width:${mp.pct}%"></i></div>
-        <p>Você já percorreu <b>${mp.pct}%</b> do caminho${mp.falta > 0 ? ` · faltam <b>${num(mp.falta)} kg</b>` : " · meta alcançada! 🎉"}.</p>
+      ${mp.meta != null && mp.at != null ? `<p style="margin-top:14px"><b style="font-family:var(--titulo);font-size:32px">${metaTexto(mp).val}</b> ${metaTexto(mp).sub}</p>
         <p class="pequeno muted">Começou em ${num(mp.ini)} kg (primeiro peso registrado).</p>` : ""}
     </div>
 
@@ -1503,13 +1514,6 @@ function rEvolucao() {
       <h3>Gráfico das medidas</h3>
       <div class="chips" role="group" aria-label="Escolher medida" style="margin-top:12px">${CAMPOS.map(([k, n]) => `<button class="chip" data-graf="${k}" aria-pressed="${k === campoGraf}">${curto(n)}</button>`).join("")}</div>
       ${grafico(campoGraf)}
-    </div>
-
-    <div class="card">
-      <h3>Foco do corpo</h3>
-      <p class="pequeno muted" style="margin:4px 0 12px">Escolha as áreas que você quer priorizar.</p>
-      <div class="chips" role="group" aria-label="Áreas de foco">${FOCOS.map(([k, n]) => `<button class="chip rosa" data-foco="${k}" aria-pressed="${focos.includes(k)}">${n}</button>`).join("")}</div>
-      ${FOCOS.filter(([k]) => focos.includes(k)).map(([, n, d]) => `<div class="card bege" style="margin:12px 0 0;padding:14px"><b>${n}</b><p class="pequeno" style="margin-top:4px">${d}</p></div>`).join("")}
     </div>
 
     `;
@@ -1530,13 +1534,6 @@ function rEvolucao() {
   $$("[data-graf]").forEach((b) => b.addEventListener("click", () => { campoGraf = b.dataset.graf; rEvolucao(); }));
   $("#cmp-de")?.addEventListener("change", (e) => { cmpDe = e.target.value; rEvolucao(); });
   $("#cmp-ate")?.addEventListener("change", (e) => { cmpAte = e.target.value; rEvolucao(); });
-  $$("[data-foco]").forEach((b) => b.addEventListener("click", () => {
-    const f = new Set(cfg("foco", []));
-    f.has(b.dataset.foco) ? f.delete(b.dataset.foco) : f.add(b.dataset.foco);
-    setCfg("foco", [...f]);
-    salvar();
-    rEvolucao();
-  }));
 }
 
 // =====================================================================
