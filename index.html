@@ -944,8 +944,8 @@ function rTreino() {
         <button class="btn prim" type="submit">Salvar</button></div>
     </form>`}
 
-    <div class="card rosa">
-      <div class="prog-topo"><h2>Seu progresso</h2><span class="pilula">${qtd}/5 treinos</span></div>
+    <div class="card rosa clicavel" data-fig="semana" role="button" tabindex="0" aria-label="Meu progresso: ${qtd} de 5 treinos na semana. Toque para copiar como figurinha">
+      <div class="prog-topo"><h2>Meu progresso</h2><span class="pilula">${qtd}/5 treinos</span></div>
       <div class="semana">${semana.map((d, i) => {
         const feito = !!pd[d]?.length, passou = d < h;
         const cls = feito ? "feito" : passou ? "falta" : "";
@@ -953,14 +953,13 @@ function rTreino() {
         const estado = feito ? "treinou" : passou ? "sem treino" : d === h ? "hoje" : "";
         return `<div class="dia"><span class="bola ${cls} ${d === h ? "hoje" : ""}" aria-label="${dias[i]} ${P(d)[2]}${estado ? ", " + estado : ""}">${conteudo}</span>${dias[i]}</div>`;
       }).join("")}</div>
-      <p>Com 5 treinos na semana você ganha 1 ponto.</p>
     </div>
 
     <div class="trio">
       <button class="stat" data-fig="ano" aria-label="Treinos no ano: ${c.treinos} de ${diasAno}. Toque para copiar como figurinha">
         <span class="emo" aria-hidden="true">🏋️‍♀️</span><span>Treinos no ano</span><b>${c.treinos}/${diasAno}</b></button>
       <button class="stat" data-fig="pontos" aria-label="Total de pontos: ${c.pontos}. Toque para copiar como figurinha">
-        <span class="emo" aria-hidden="true">⭐</span><span>Total de pontos</span><b>${c.pontos}</b></button>
+        <span class="emo" aria-hidden="true">⭐</span><span>Total de pontos</span><b>${c.pontos}</b><small>total de semanas concluídas</small></button>
       <button class="stat" data-fig="peso" aria-label="Meta de peso: ${esc(metaTexto(m).val)}, ${esc(metaTexto(m).sub)}. Toque para copiar como figurinha">
         <span class="emo" aria-hidden="true">🎯</span><span>Meta de peso</span><b>${metaTexto(m).val}</b>
         <small>${metaTexto(m).sub}</small></button>
@@ -1299,10 +1298,56 @@ function editarFoto() {
 }
 
 // ---------- figurinha para os stories ----------
+// Figurinha da semana: cartão escuro com as bolinhas dos 7 dias.
+function figuraSemana() {
+  const h = hoje(), seg = segundaDe(h), pd = porData();
+  const dias = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+  const semana = dias.map((_, i) => somaDias(seg, i));
+  const qtd = semana.reduce((t, x) => t + (pd[x]?.length || 0), 0);
+  const W = 780, H = 400, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const r = 56;
+  g.beginPath();
+  g.moveTo(r, 0); g.arcTo(W, 0, W, H, r); g.arcTo(W, H, 0, H, r); g.arcTo(0, H, 0, 0, r); g.arcTo(0, 0, W, 0, r); g.closePath();
+  g.fillStyle = "#1A1A1A"; g.fill();
+  g.textBaseline = "middle";
+  g.fillStyle = "#FFFFFF"; g.textAlign = "left";
+  g.font = "700 60px 'Barlow Condensed', sans-serif";
+  g.fillText("Meu progresso", 48, 78);
+  // pílula X/5
+  const txt = `${qtd}/5 treinos`;
+  g.font = "700 30px Montserrat, sans-serif";
+  const pw = g.measureText(txt).width + 48, px = W - 48 - pw;
+  g.beginPath(); g.roundRect ? g.roundRect(px, 50, pw, 56, 28) : g.rect(px, 50, pw, 56);
+  g.fillStyle = "#D3FF01"; g.fill();
+  g.fillStyle = "#1A1A1A"; g.textAlign = "center"; g.fillText(txt, px + pw / 2, 79);
+  // bolinhas
+  const passo = (W - 96) / 7;
+  g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(48 + passo / 2, 205); g.lineTo(W - 48 - passo / 2, 205); g.stroke();
+  semana.forEach((dia, i) => {
+    const cx = 48 + passo * i + passo / 2, cy = 205, raio = 38;
+    const feito = !!pd[dia]?.length, passou = dia < h, ehHoje = dia === h;
+    g.beginPath(); g.arc(cx, cy, raio, 0, Math.PI * 2);
+    g.fillStyle = feito ? "#D3FF01" : passou ? "#4D4D4D" : "#2A2A2A"; g.fill();
+    if (ehHoje) { g.lineWidth = 6; g.strokeStyle = "#D3FF01"; g.stroke(); }
+    g.fillStyle = feito ? "#1A1A1A" : passou ? "#C9D0D6" : "#FFFFFF";
+    g.font = feito || passou ? "700 40px Montserrat, sans-serif" : "700 36px 'Barlow Condensed', sans-serif";
+    g.fillText(feito ? "✓" : passou ? "✕" : String(P(dia)[2]), cx, cy + 2);
+    g.fillStyle = "#C9D0D6"; g.font = "600 26px Montserrat, sans-serif";
+    g.fillText(dias[i], cx, cy + 72);
+  });
+  g.fillStyle = "#C9D0D6"; g.font = "600 24px Montserrat, sans-serif";
+  g.fillText("Central de treino", W / 2, H - 40);
+  return { cv, d: { tit: "Meu progresso", val: txt } };
+}
+
 function figurinha(tipo) {
   const c = calc(), mp = metaPeso();
+  if (tipo === "semana") { const { cv, d } = figuraSemana(); return copiarFigura(cv, d); }
   const d = tipo === "ano" ? { emo: "🏋️‍♀️", tit: "Treinos no ano", val: `${c.treinos}/${bissexto(c.ano) ? 366 : 365}`, sub: "" }
-    : tipo === "pontos" ? { emo: "⭐", tit: "Total de pontos", val: String(c.pontos), sub: "semanas com 5 treinos" }
+    : tipo === "pontos" ? { emo: "⭐", tit: "Total de pontos", val: String(c.pontos), sub: "total de semanas concluídas" }
     : { emo: "🎯", tit: "Meta de peso", val: metaTexto(mp).val, sub: metaTexto(mp).sub };
   const W = 600, H = 620, cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
@@ -1323,7 +1368,10 @@ function figurinha(tipo) {
   if (d.sub) { g.font = "600 32px Montserrat, sans-serif"; g.fillText(d.sub, W / 2, 500); }
   g.font = "600 26px Montserrat, sans-serif"; g.fillStyle = "#4D4D4D";
   g.fillText("Central de treino", W / 2, d.sub ? 565 : 520);
-
+  copiarFigura(cv, d);
+}
+// Copia a imagem para colar nos stories (ou mostra para segurar e copiar).
+function copiarFigura(cv, d) {
   const blob = new Promise((res) => cv.toBlob(res, "image/png"));
   const plano_b = () => {
     const url = cv.toDataURL("image/png");
