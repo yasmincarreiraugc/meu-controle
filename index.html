@@ -1079,7 +1079,7 @@ const PRONTOS_BASE = [
     dias: [
       { nome: "Pernas e glúteo", emoji: "🍑", itens: [["agachamento-corpo", 4, "20", 45], ["afundo-corpo", 3, "12 cada", 45], ["ponte-unilateral", 3, "12 cada", 45], ["coice-quatro", 3, "15 cada", 30], ["agachamento-salto", 3, "12", 45], ["escalador", 3, "40s", 30]] },
       { nome: "Braços, costas e abdômen", emoji: "💪", itens: [["flexao", 3, "10", 60], ["triceps-banco", 3, "12", 45], ["superman", 3, "15", 45], ["prancha-toque", 3, "20", 45], ["bicicleta", 3, "20", 30], ["prancha", 3, "45s", 45]] }] },
-  { id: "p-casa-avancado", capa: "capas/casa-avancado.jpg", capaPos: "50% 40%", cat: "Em casa", nome: "Em casa: avançado", emoji: "⚡", objetivo: "Condicionamento", nivel: "Avançado", local: "Em casa", equip: "Sem equipamento (um banco ou cadeira firme)", divisao: "Dividido em A, B e C", freq: "4 a 5x por semana, seguindo A, B, C",
+  { id: "p-casa-avancado", capa: "capas/casa-avancado.jpg", capaPos: "50% 12%", cat: "Em casa", nome: "Em casa: avançado", emoji: "⚡", objetivo: "Condicionamento", nivel: "Avançado", local: "Em casa", equip: "Sem equipamento (um banco ou cadeira firme)", divisao: "Dividido em A, B e C", freq: "4 a 5x por semana, seguindo A, B, C",
     desc: "Treino pesado só com o peso do corpo. O búlgaro pode ser feito sem halter, com o pé de trás numa cadeira.",
     semana: [[1, 0], [2, 1], [4, 2], [5, 0], [6, 1]],
     dias: [
@@ -4327,7 +4327,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-11d";
+const VERSAO = "2026-12-11e";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
