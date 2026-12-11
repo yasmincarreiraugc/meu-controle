@@ -2477,7 +2477,7 @@ function rTreino() {
     </div>
     <p class="dica-toque">Toque num cartão para copiar como figurinha dos stories.</p>
 
-    <h2>Minhas conquistas</h2>
+    <div class="prog-topo" style="margin:26px 0 12px"><h2>Minhas conquistas</h2></div>
     <button class="conquista grad" id="ir-medalhas" aria-label="Ver todas as medalhas">
       ${med ? hexMed(med) : hexMed(MEDALHAS[0], "", true)}
       <div class="txt">
@@ -4321,7 +4321,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-11a";
+const VERSAO = "2026-12-11b";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
