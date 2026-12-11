@@ -1098,7 +1098,7 @@ const PRONTOS_BASE = [
     dias: [
       { nome: "Pernas e glúteo", emoji: "🦵", itens: [["leg-press", 3, "12", 60], ["cadeira-extensora", 3, "12", 60], ["cadeira-flexora", 3, "12", 60], ["abdutora", 3, "15", 45], ["adutora", 3, "15", 45], ["panturrilha-sentada", 3, "15", 45]] },
       { nome: "Costas, peito, ombros e braços", emoji: "💪", itens: [["puxada-frontal", 3, "12", 60], ["supino-maquina", 3, "12", 60], ["remada-baixa", 3, "12", 60], ["desenvolvimento-maquina", 3, "12", 60], ["rosca-polia", 2, "12", 45], ["triceps-corda", 2, "12", 45], ["prancha", 3, "30s", 45]] }] },
-  { id: "p-a-pernas", capa: "capas/academia-intermediario.jpg", capaInteira: true, cat: "Academia", nome: "Academia: intermediário ABC", emoji: "🏋️‍♀️", objetivo: "Hipertrofia", nivel: "Intermediário", local: "Academia", equip: "Barra, máquinas e halteres", divisao: "Dividido em A, B e C", freq: "3 a 5x por semana, seguindo A, B, C",
+  { id: "p-a-pernas", capa: "capas/academia-intermediario-q.jpg", capaPos: "50% 40%", cat: "Academia", nome: "Academia: intermediário ABC", emoji: "🏋️‍♀️", objetivo: "Hipertrofia", nivel: "Intermediário", local: "Academia", equip: "Barra, máquinas e halteres", divisao: "Dividido em A, B e C", freq: "3 a 5x por semana, seguindo A, B, C",
     desc: "Um dia para a frente da coxa e glúteo, um para a parte de cima e um para posterior e glúteo.",
     semana: [[1, 0], [2, 1], [3, 2], [5, 0], [6, 1]],
     dias: [
@@ -1143,7 +1143,7 @@ const PRONTOS_BASE = [
     dias: [
       { nome: "Costas e bíceps", emoji: "💪", itens: [["puxada-frontal", 4, "12", 60], ["remada-baixa", 3, "12", 60], ["remada-unilateral", 3, "12 cada", 60], ["rosca-alternada", 3, "12", 45], ["rosca-martelo", 3, "12", 45]] },
       { nome: "Ombros, tríceps e abdômen", emoji: "🔥", itens: [["desenvolvimento", 3, "12", 60], ["elevacao-lateral", 3, "15", 45], ["face-pull", 3, "15", 45], ["triceps-corda", 3, "15", 45], ["triceps-frances", 3, "12", 45], ["prancha", 3, "40s", 30]] }] },
-  { id: "p-homem-massa", capa: "capas/homem-massa.jpg", capaInteira: true, cat: "Homem", nome: "Homem: músculos avantajados", emoji: "🏋️‍♂️", objetivo: "Hipertrofia", nivel: "Intermediário", local: "Academia", equip: "Barra, halteres e barra fixa", divisao: "Dividido em A, B e C", freq: "3 a 6x por semana, seguindo A, B, C",
+  { id: "p-homem-massa", capa: "capas/homem-massa-q.jpg", capaPos: "50% 20%", cat: "Homem", nome: "Homem: músculos avantajados", emoji: "🏋️‍♂️", objetivo: "Hipertrofia", nivel: "Intermediário", local: "Academia", equip: "Barra, halteres e barra fixa", divisao: "Dividido em A, B e C", freq: "3 a 6x por semana, seguindo A, B, C",
     desc: "Exercícios básicos e pesados para ganhar massa, cada grupo no seu dia.",
     semana: [[1, 0], [2, 1], [3, 2], [4, 0], [5, 1], [6, 2]],
     dias: [
@@ -4333,7 +4333,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-11i";
+const VERSAO = "2026-12-11j";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
