@@ -730,6 +730,12 @@ svg.demo { display: block; width: 100%; height: 100%; }
 .cat b { position: absolute; left: 12px; right: 10px; bottom: 11px; font-family: var(--titulo); font-size: 20px; line-height: 1.05; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
 .cat[aria-pressed="true"] { background: linear-gradient(165deg, #E7FF6B 0%, #D3FF01 100%); color: #1A1A1A; box-shadow: inset 0 0 0 3px #1A1A1A; }
 .cat[aria-pressed="true"] b { text-shadow: none; }
+.cat-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cat.foto::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.72) 100%); }
+.cat.foto b { z-index: 1; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.cat.foto[aria-pressed="true"] { box-shadow: none; }
+.cat.foto[aria-pressed="true"]::after { box-shadow: inset 0 0 0 4px #D3FF01; }
+.cat.foto[aria-pressed="true"] b { color: #D3FF01; }
 .mais-filtros { margin-bottom: 4px; }
 .mais-filtros summary { cursor: pointer; font-weight: 700; font-size: 14px; min-height: 44px; display: flex; align-items: center; }
 .quadro { width: 100%; border: 0; background: #fff; border-radius: 24px; padding: 10px 16px 10px 10px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; text-align: left; box-shadow: 0 1px 2px rgba(32,37,43,.05); }
@@ -1108,7 +1114,7 @@ const PRONTOS_BASE = [
   { id: "p-abdomen", capa: "capas/abdomen.jpg", capaPos: "40% 62%", cat: "Barriga e cardio", nome: "Abdômen e core em 15 min", emoji: "🔥", objetivo: "Condicionamento", nivel: "Iniciante", local: "Em casa", equip: "Sem equipamento", divisao: "Abdômen", freq: "2 a 4x por semana (repete o mesmo treino, pode ser depois de outro treino)",
     desc: "Rápido para encaixar depois do treino ou em casa.",
     itens: [["prancha", 3, "30s", 30], ["abdominal-supra", 3, "15", 30], ["bicicleta", 3, "20", 30], ["dead-bug", 3, "12", 30], ["prancha-lateral", 2, "20s", 30], ["elevacao-pernas", 3, "12", 30]] },
-  { id: "p-hiit", capa: "capas/hiit.jpg", capaInteira: true, cat: "Barriga e cardio", nome: "HIIT queima em casa", emoji: "⚡", objetivo: "Condicionamento", nivel: "Intermediário", local: "Em casa", equip: "Sem equipamento", divisao: "Corpo todo", freq: "2 a 3x por semana (repete o mesmo treino, nunca dois dias seguidos)",
+  { id: "p-hiit", capa: "capas/hiit-q.jpg", capaPos: "50% 20%", cat: "Barriga e cardio", nome: "HIIT queima em casa", emoji: "⚡", objetivo: "Condicionamento", nivel: "Intermediário", local: "Em casa", equip: "Sem equipamento", divisao: "Corpo todo", freq: "2 a 3x por semana (repete o mesmo treino, nunca dois dias seguidos)",
     desc: "Treino curto e intenso para suar e acelerar o coração.",
     itens: [["polichinelo", 4, "40s", 20], ["agachamento-salto", 4, "12", 20], ["escalador", 4, "30s", 20], ["burpee", 4, "8", 30], ["corrida-parada", 4, "40s", 20]] },
   { id: "p-seca-barriga", capa: "capas/seca-barriga.jpg", capaPos: "40% 45%", cat: "Barriga e cardio", nome: "Treino seca barriga", emoji: "🔥", objetivo: "Emagrecimento", nivel: "Intermediário", local: "Em casa", equip: "Sem equipamento", divisao: "Dividido em A e B", freq: "4x por semana, alternando A e B",
@@ -1804,9 +1810,10 @@ function redesenharTelaBib() {
 // ---------- tela: treinos prontos ----------
 const fTr = { q: "", cat: "", objetivo: "", nivel: "", local: "", dur: "", fav: false };
 const DURS = [["ate20", "Até 20 min"], ["20a40", "20 a 40 min"], ["mais40", "Mais de 40 min"]];
-// Categorias (quadros que rolam para o lado): [valor, nome, exercício do boneco]
-const CATS = [["", "Todos", "agachamento-goblet"], ["Em casa", "Em casa", "flexao"], ["Mulher", "Mulher", "hip-thrust"], ["Homem", "Homem", "supino-reto"],
-  ["Academia", "Academia", "leg-press"], ["Barriga e cardio", "Barriga e cardio", "abdominal-supra"]];
+// Categorias (quadros que rolam para o lado): [valor, nome, exercício do boneco, foto, enquadramento da foto]
+const CATS = [["", "Todos", "agachamento-goblet", "capas/tipo-todos.jpg", "55% 50%"], ["Em casa", "Em casa", "flexao", "capas/tipo-casa.jpg", "62% 50%"],
+  ["Mulher", "Mulher", "hip-thrust", "capas/tipo-mulher.jpg", "45% 50%"], ["Homem", "Homem", "supino-reto", "capas/tipo-homem.jpg", "45% 50%"],
+  ["Academia", "Academia", "leg-press", "capas/academia-intermediario-q.jpg", "60% 50%"], ["Barriga e cardio", "Barriga e cardio", "abdominal-supra", "capas/abdomen.jpg", "40% 62%"]];
 function prontosFiltrados() {
   const q = semAcento(fTr.q.trim()), fav = favs("favTr");
   return bib().trLista.filter((p) => {
@@ -1825,8 +1832,10 @@ function abrirProntos() {
     <p class="muted" style="margin-top:6px">Escolha um treino e comece na hora, ou copie para os seus treinos e ajuste do seu jeito.</p>
     ${situacao.admin ? `<button class="btn prim cheio" id="tp-novo" style="margin-top:14px">+ Montar treino pronto</button>` : ""}
     <h3 class="sub-ex">Tipo de treino</h3>
-    <div class="cats" role="group" aria-label="Tipo de treino">${CATS.map(([v, n, ex]) =>
-      `<button type="button" class="cat" data-cat="${esc(v)}" aria-pressed="${fTr.cat === v}"><span class="cat-fig" aria-hidden="true">${demoSvg(ex)}</span><b>${n}</b></button>`).join("")}</div>
+    <div class="cats" role="group" aria-label="Tipo de treino">${CATS.map(([v, n, ex, foto, pos]) =>
+      `<button type="button" class="cat ${foto ? "foto" : ""}" data-cat="${esc(v)}" aria-pressed="${fTr.cat === v}">${foto
+        ? `<img class="cat-img" src="${foto}" alt="" style="object-position:${pos || "50% 50%"}">`
+        : `<span class="cat-fig" aria-hidden="true">${demoSvg(ex)}</span>`}<b>${n}</b></button>`).join("")}</div>
     <label class="sr" for="tp-q">Buscar treino</label>
     <input class="input busca" id="tp-q" type="search" data-fx="q" value="${esc(fTr.q)}" placeholder="🔎 Buscar treino" autocomplete="off">
     <details class="mais-filtros" ${nFiltros ? "open" : ""}><summary>Mais filtros${nFiltros ? ` (${nFiltros})` : ""}</summary>
@@ -4333,7 +4342,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-11j";
+const VERSAO = "2026-12-11k";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
