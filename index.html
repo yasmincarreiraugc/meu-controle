@@ -733,6 +733,8 @@ svg.demo { display: block; width: 100%; height: 100%; }
 .mais-filtros { margin-bottom: 4px; }
 .mais-filtros summary { cursor: pointer; font-weight: 700; font-size: 14px; min-height: 44px; display: flex; align-items: center; }
 .quadro { width: 100%; border: 0; background: #fff; border-radius: 24px; padding: 10px 16px 10px 10px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; text-align: left; box-shadow: 0 1px 2px rgba(32,37,43,.05); }
+.capa-foto { width: 100%; height: 100%; object-fit: cover; display: block; }
+.capa-topo { height: 240px; margin: 12px 0 16px; border-radius: 24px; overflow: hidden; }
 .quadro-fig { width: 132px; height: 116px; flex: none; border-radius: 18px; background: linear-gradient(180deg, #F4F6F7, #E1E6EA); overflow: hidden; }
 .quadro-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .quadro-txt b { font-family: var(--titulo); font-size: 23px; line-height: 1.05; }
@@ -761,7 +763,7 @@ body.escuro .cat[aria-pressed="true"] { background: linear-gradient(165deg, #E7F
 .carrossel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; margin: 0 -18px; padding: 2px 18px 8px; scrollbar-width: none; }
 .carrossel::-webkit-scrollbar { display: none; }
 .car-item { flex: 0 0 72%; max-width: 300px; scroll-snap-align: start; border: 0; padding: 0; background: #fff; border-radius: 24px; overflow: hidden; text-align: left; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(32,37,43,.05); }
-.car-fig { display: block; height: 150px; background: linear-gradient(180deg, #F4F6F7, #E1E6EA); }
+.car-fig { display: block; height: 170px; overflow: hidden; background: linear-gradient(180deg, #F4F6F7, #E1E6EA); }
 .car-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 14px 14px; }
 .car-txt b { font-family: var(--titulo); font-size: 22px; line-height: 1.05; }
 .car-txt small { color: var(--muted); font-size: 13px; }
@@ -1065,26 +1067,26 @@ const EX_BASE = [
 // Treinos prontos que já vêm no app. Itens: [exercício, séries, repetições ou tempo, descanso em segundos]
 // Com "dias", o treino é dividido (Treino A, B, C...) e "semana" sugere a ordem: [dia da semana (0 = domingo), treino].
 const PRONTOS_BASE = [
-  { id: "p-casa-iniciante", cat: "Em casa", nome: "Em casa: iniciante", emoji: "🤸‍♀️", objetivo: "Emagrecimento", nivel: "Iniciante", local: "Em casa", equip: "Sem equipamento", divisao: "Dividido em A e B", freq: "3x por semana, alternando A e B",
+  { id: "p-casa-iniciante", capa: "capas/casa-iniciante.jpg", capaPos: "50% 30%", cat: "Em casa", nome: "Em casa: iniciante", emoji: "🤸‍♀️", objetivo: "Emagrecimento", nivel: "Iniciante", local: "Em casa", equip: "Sem equipamento", divisao: "Dividido em A e B", freq: "3x por semana, alternando A e B",
     desc: "Para começar do zero, sem precisar de nada. Só um espaço no chão.",
     semana: [[1, 0], [3, 1], [5, 0]],
     dias: [
       { nome: "Pernas e glúteo", emoji: "🍑", itens: [["agachamento-corpo", 3, "15", 45], ["ponte", 3, "15", 45], ["afundo-corpo", 2, "8 cada", 45], ["abducao-deitada", 3, "12 cada", 30], ["cadeirinha", 2, "20s", 45], ["polichinelo", 3, "30s", 30]] },
       { nome: "Braços, costas e abdômen", emoji: "💪", itens: [["flexao-joelhos", 3, "10", 60], ["superman", 3, "12", 45], ["triceps-banco", 3, "8", 45], ["prancha", 3, "20s", 45], ["abdominal-supra", 3, "12", 30], ["dead-bug", 2, "10", 30]] }] },
-  { id: "p-casa-intermediario", cat: "Em casa", nome: "Em casa: intermediário", emoji: "🏠", objetivo: "Emagrecimento", nivel: "Intermediário", local: "Em casa", equip: "Sem equipamento", divisao: "Dividido em A e B", freq: "4x por semana, alternando A e B",
+  { id: "p-casa-intermediario", capa: "capas/casa-intermediario.jpg", capaPos: "50% 30%", cat: "Em casa", nome: "Em casa: intermediário", emoji: "🏠", objetivo: "Emagrecimento", nivel: "Intermediário", local: "Em casa", equip: "Sem equipamento", divisao: "Dividido em A e B", freq: "4x por semana, alternando A e B",
     desc: "Para quem já pegou o ritmo: mais repetições, flexão completa e menos descanso.",
     semana: [[1, 0], [2, 1], [4, 0], [5, 1]],
     dias: [
       { nome: "Pernas e glúteo", emoji: "🍑", itens: [["agachamento-corpo", 4, "20", 45], ["afundo-corpo", 3, "12 cada", 45], ["ponte-unilateral", 3, "12 cada", 45], ["coice-quatro", 3, "15 cada", 30], ["agachamento-salto", 3, "12", 45], ["escalador", 3, "40s", 30]] },
       { nome: "Braços, costas e abdômen", emoji: "💪", itens: [["flexao", 3, "10", 60], ["triceps-banco", 3, "12", 45], ["superman", 3, "15", 45], ["prancha-toque", 3, "20", 45], ["bicicleta", 3, "20", 30], ["prancha", 3, "45s", 45]] }] },
-  { id: "p-casa-avancado", cat: "Em casa", nome: "Em casa: avançado", emoji: "⚡", objetivo: "Condicionamento", nivel: "Avançado", local: "Em casa", equip: "Sem equipamento (um banco ou cadeira firme)", divisao: "Dividido em A, B e C", freq: "4 a 5x por semana, seguindo A, B, C",
+  { id: "p-casa-avancado", capa: "capas/casa-avancado.jpg", capaPos: "50% 40%", cat: "Em casa", nome: "Em casa: avançado", emoji: "⚡", objetivo: "Condicionamento", nivel: "Avançado", local: "Em casa", equip: "Sem equipamento (um banco ou cadeira firme)", divisao: "Dividido em A, B e C", freq: "4 a 5x por semana, seguindo A, B, C",
     desc: "Treino pesado só com o peso do corpo. O búlgaro pode ser feito sem halter, com o pé de trás numa cadeira.",
     semana: [[1, 0], [2, 1], [4, 2], [5, 0], [6, 1]],
     dias: [
       { nome: "Pernas e glúteo", emoji: "🍑", itens: [["agachamento-salto", 4, "15", 45], ["bulgaro", 4, "12 cada", 60], ["ponte-unilateral", 4, "15 cada", 45], ["afundo-corpo", 3, "15 cada", 45], ["cadeirinha", 3, "45s", 45]] },
       { nome: "Braços, peito e costas", emoji: "💪", itens: [["flexao", 4, "15", 60], ["triceps-banco", 4, "15", 45], ["superman", 4, "15", 45], ["prancha-toque", 3, "30", 45], ["flexao-joelhos", 2, "até cansar", 60]] },
       { nome: "Circuito e abdômen", emoji: "🔥", itens: [["burpee", 4, "10", 45], ["escalador", 4, "45s", 30], ["corrida-parada", 4, "45s", 30], ["prancha-lateral", 3, "40s", 30], ["remador", 3, "15", 30], ["elevacao-pernas", 3, "15", 30]] }] },
-  { id: "p-gluteo-elastico", cat: "Em casa", nome: "Glúteos com elástico", emoji: "🍑", objetivo: "Hipertrofia", nivel: "Iniciante", local: "Em casa", equip: "Mini band (elástico)", divisao: "Inferiores", freq: "2 a 3x por semana (repete o mesmo treino)",
+  { id: "p-gluteo-elastico", capa: "capas/gluteo-elastico.jpg", capaPos: "40% 55%", cat: "Em casa", nome: "Glúteos com elástico", emoji: "🍑", objetivo: "Hipertrofia", nivel: "Iniciante", local: "Em casa", equip: "Mini band (elástico)", divisao: "Inferiores", freq: "2 a 3x por semana (repete o mesmo treino)",
     desc: "Treino de glúteo para fazer em casa só com um elástico. Dá para juntar com outro treino nos dias de braço.",
     itens: [["ponte-elastico", 4, "15", 45], ["lateral-elastico", 3, "12 cada", 45], ["coice-quatro", 3, "15 cada", 45], ["abducao-deitada", 3, "15 cada", 45], ["agachamento-corpo", 3, "20", 45]] },
   { id: "p-academia-iniciante", cat: "Academia", nome: "Academia: iniciante", emoji: "🏋️‍♀️", objetivo: "Emagrecimento", nivel: "Iniciante", local: "Academia", equip: "Máquinas", divisao: "Dividido em A e B", freq: "3x por semana, alternando A e B",
@@ -1257,6 +1259,10 @@ function prontoComoTreino(p, copia = false, di = 0) {
     ex: (d.itens || []).map((it, i) => arrDe({ nome: it.nome || exDe(it.b)?.nome || "Exercício", dica: it.dica ?? exDe(it.b)?.dicas?.[0] ?? "", eid: String(i), b: it.b, s: it.s, r: it.r, d: it.d, c: it.c })),
   };
 }
+// Capa do treino pronto: foto (se tiver) ou o boneco do primeiro exercício.
+const capaPronto = (p) => (p.capa
+  ? `<img class="capa-foto" src="${esc(p.capa)}" alt="" style="object-position:${esc(p.capaPos || "50% 35%")}">`
+  : demoSvg(itensTodos(p).find((it) => it.b && exDe(it.b))?.b));
 const prontoDoId = (id) => { const x = diaPronto(id); return x ? prontoComoTreino(x.p, false, x.i) : null; };
 function tempoSerie(r) {
   const t = String(r || "");
@@ -1841,7 +1847,7 @@ function cartaoPronto(p) {
   const fav = favs("favTr").includes(p.id);
   const capa = itensTodos(p).find((it) => it.b && exDe(it.b))?.b, nd = diasDe(p).length;
   return `<button class="quadro" data-pronto="${p.id}">
-    <span class="quadro-fig" aria-hidden="true">${demoSvg(capa)}</span>
+    <span class="quadro-fig" aria-hidden="true">${capaPronto(p)}</span>
     <span class="quadro-txt">
       <span class="tag-obj">${esc(p.objetivo || p.cat || "Treino")}</span>
       <b>${esc(p.nome)}${fav ? ` <span class="estrela-mini" aria-label="favorito">★</span>` : ""}</b>
@@ -1890,7 +1896,7 @@ function abrirPronto(id, diSel) {
         return `<span class="${x ? "tem" : ""}"><small>${DIAS_CURTO[w]}</small><b>${x ? letraDia(x[1]) : "·"}</b></span>`;
       }).join("")}</div>
       <p class="pequeno muted" style="margin-top:8px">É só uma sugestão: se perder um dia, continue de onde parou na sequência.</p></div>` : "";
-  abrirTela(`<div class="ficha-topo"><span class="emo" aria-hidden="true">${p.emoji || "🏋️‍♀️"}</span>
+  abrirTela(`${p.capa ? `<div class="capa-topo" aria-hidden="true">${capaPronto(p)}</div>` : ""}<div class="ficha-topo"><span class="emo" aria-hidden="true">${p.emoji || "🏋️‍♀️"}</span>
       <div>${p.divisao ? `<p class="rot-ex">${esc(p.divisao)}</p>` : ""}<h1>${esc(p.nome)}</h1></div></div>
     ${p.ativo ? "" : `<p style="margin-top:10px"><span class="tag-off">fora do ar: só você vê</span></p>`}
     ${p.desc ? `<p style="margin-top:14px">${esc(p.desc)}</p>` : ""}
@@ -2504,7 +2510,7 @@ function rTreino() {
     <div class="carrossel" role="list" aria-label="Treinos prontos">${bib().trLista.filter((p) => p.ativo).map((p) => {
       const capa = itensTodos(p).find((it) => it.b && exDe(it.b))?.b, nd = diasDe(p).length;
       return `<button class="car-item" role="listitem" data-pronto="${p.id}">
-        <span class="car-fig" aria-hidden="true">${demoSvg(capa)}</span>
+        <span class="car-fig" aria-hidden="true">${capaPronto(p)}</span>
         <span class="car-txt"><span class="tag-obj">${esc(p.cat || p.objetivo || "Treino")}</span><b>${esc(p.nome)}</b>
           <small>${esc(p.nivel || "")}${nd > 1 ? ` · Treinos ${letrasDias(nd)}` : ""} · 🕒 ${durPronto(p)} min</small></span></button>`;
     }).join("")}</div>
@@ -4321,7 +4327,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-11b";
+const VERSAO = "2026-12-11c";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
