@@ -595,6 +595,29 @@ body.escuro .grad .barra i { background: #111111; }
 .ficha-ex small { color: var(--muted); font-size: 13px; }
 .ficha-ex .seta { font-size: 18px; color: var(--muted); }
 .botoes-pronto { display: grid; gap: 10px; margin-top: 18px; }
+/* Boas-vindas e meta da semana */
+.bv-modal h2 { margin: 6px 0 8px; }
+.bv-modal p { margin-bottom: 4px; }
+.bv-passos { display: flex; gap: 6px; justify-content: center; margin: 2px 0 14px; }
+.bv-passos i { width: 26px; height: 6px; border-radius: 3px; background: var(--off); }
+.bv-passos i.on { background: #1A1A1A; }
+.bv-voltar { padding: 0 4px; min-height: 32px; font-size: 14px; }
+.bv-emo { font-size: 44px; text-align: center; }
+.bv-opcoes { display: grid; gap: 10px; margin-top: 16px; }
+.bv-opcoes.dois { grid-template-columns: 1fr 1fr; }
+.bv-op { border: 2px solid var(--off); background: var(--bg); border-radius: 18px; padding: 18px 14px; font-weight: 700; font-size: 17px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.bv-op span { font-size: 38px; line-height: 1; }
+.bv-op.largo { flex-direction: row; flex-wrap: wrap; text-align: left; align-items: center; column-gap: 12px; padding: 14px 16px; }
+.bv-op.largo span { font-size: 30px; }
+.bv-op.largo b { flex: 1; font-size: 16px; }
+.bv-op.largo small { flex-basis: 100%; font-weight: 500; font-size: 13px; color: var(--muted); padding-left: 42px; }
+.bv-op[aria-pressed="true"] { border-color: #1A1A1A; background: var(--rosa); color: #1A1A1A; }
+.bv-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+.bv-dias button { aspect-ratio: 1; min-height: 40px; border: 2px solid var(--off); background: var(--bg); border-radius: 14px; font-family: var(--titulo); font-size: 24px; font-weight: 700; }
+.bv-dias button[aria-checked="true"] { background: var(--rosa); border-color: #1A1A1A; color: #1A1A1A; }
+body.escuro .bv-op, body.escuro .bv-dias button { background: #2A2A2A; border-color: #3A3A3A; }
+body.escuro .bv-passos i.on { background: var(--rosa); }
+body.escuro .bv-op[aria-pressed="true"], body.escuro .bv-dias button[aria-checked="true"] { background: var(--rosa); border-color: var(--rosa); color: #1A1A1A; }
 /* Treino pronto dividido em dias (A, B, C) */
 .semana-sug { margin-top: 16px; }
 .semana-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -2371,13 +2394,14 @@ function calc(ano = anoAtual()) {
   const sem = {};
   ents.forEach((r) => { const s = segundaDe(r.data); sem[s] = (sem[s] || 0) + 1; });
   const treinos = ents.length;
-  const pontos = Object.values(sem).filter((n) => n >= 5).length;
+  const meta = metaSem();
+  const pontos = Object.values(sem).filter((n) => n >= meta).length;
   const medalhas = MEDALHAS.filter((m) => treinos >= m.meta).length;
   let desafios = 0;
   for (let mes = 0; mes < 12; mes++) {
     const segs = [];
     for (let d = new Date(ano, mes, 1); d.getMonth() === mes; d.setDate(d.getDate() + 1)) if (d.getDay() === 1) segs.push(isoDe(d));
-    if (segs.length && segs.every((s) => (sem[s] || 0) >= 5)) desafios++;
+    if (segs.length && segs.every((s) => (sem[s] || 0) >= meta)) desafios++;
   }
   const xp = 50 * treinos + 30 * pontos + 50 * medalhas + 100 * desafios;
   let nivel = 1;
@@ -2427,18 +2451,12 @@ function rTreino() {
   $("#aba-treino").innerHTML = `
     <header class="topo">
       <button class="avatar" id="avatar" aria-label="Trocar foto de perfil">${avatarConteudo()}</button>
-      <div><h1>${nome ? `Olá, ${esc(nome)}!` : "Olá!"}</h1><p>Bem-vinda à sua central de treino</p></div>
+      <div><h1>${nome ? `Olá, ${esc(nome)}!` : "Olá!"}</h1><p>${cfg("sexo") === "m" ? "Bem-vindo" : "Bem-vinda"} à sua central de treino</p></div>
     </header>
-    ${nome ? "" : `<form class="boas-vindas" id="form-nome">
-      <h3>Como você quer ser chamada?</h3>
-      <p class="pequeno">Seu nome aparece aqui no topo. Dá para trocar depois na aba Perfil.</p>
-      <div class="linha"><label class="sr" for="bv-nome">Seu nome</label>
-        <input class="input" id="bv-nome" maxlength="30" autocomplete="given-name" placeholder="Seu nome" required>
-        <button class="btn prim" type="submit">Salvar</button></div>
-    </form>`}
 
-    <div class="card rosa clicavel" data-fig="semana" role="button" tabindex="0" aria-label="Meu progresso: ${qtd} de 5 treinos na semana. Toque para copiar como figurinha">
-      <div class="prog-topo"><h2>Meu progresso</h2><span class="pilula">${qtd}/5 treinos</span></div>
+
+    <div class="card rosa clicavel" data-fig="semana" role="button" tabindex="0" aria-label="Meu progresso: ${qtd} de ${metaSem()} treinos na semana. Toque para copiar como figurinha">
+      <div class="prog-topo"><h2>Meu progresso</h2><span class="pilula">${qtd}/${metaSem()} treinos</span></div>
       <div class="semana">${semana.map((d, i) => {
         const feito = !!pd[d]?.length, passou = d < h;
         const cls = feito ? "feito" : passou ? "falta" : "";
@@ -2519,6 +2537,78 @@ function rTreino() {
   });
 }
 const primeiroNome = () => (cfg("nome") || "").trim().split(/\s+/)[0];
+
+// ---------- meta da semana e boas-vindas ----------
+// Quantos treinos por semana a pessoa quer fazer (quem já usava o app antes fica com 5).
+const metaSem = () => Math.min(7, Math.max(1, Number(cfg("metaSemana")) || 5));
+function boasVindas() {
+  if (cfg("bv") || telaAtual || $(".fundo")) return;
+  const r = { nome: cfg("nome") || "", sexo: cfg("sexo") || "", dias: Number(cfg("metaSemana")) || 3 };
+  let passo = 0;
+  const m = modal(`<div id="bv"></div>`);
+  const el = m.el;
+  el.classList.add("bv-modal");
+  const bolinhas = () => `<div class="bv-passos" aria-label="Passo ${passo + 1} de 4">${[0, 1, 2, 3].map((i) => `<i class="${i <= passo ? "on" : ""}"></i>`).join("")}</div>`;
+  const voltar = () => (passo ? `<button type="button" class="link bv-voltar" id="bv-voltar">‹ Voltar</button>` : "");
+  const guardar = () => {
+    setCfg("nome", r.nome);
+    if (r.sexo) setCfg("sexo", r.sexo);
+    setCfg("metaSemana", r.dias);
+    setCfg("bv", true);
+    salvar(); renderTudo();
+  };
+  const desenhar = () => {
+    const box = $("#bv", el);
+    const ola = r.sexo === "m" ? "Bem-vindo" : r.sexo === "f" ? "Bem-vinda" : "Boas-vindas";
+    if (passo === 0) box.innerHTML = `${bolinhas()}<div class="bv-emo" aria-hidden="true">👋</div>
+      <h2>Boas-vindas ao Central de treino!</h2>
+      <p>Quatro perguntas rápidas para deixar o app do seu jeito. Dá para mudar tudo depois no Perfil.</p>
+      <label class="label" for="bv-nome">Como você quer ser chamado(a)?</label>
+      <input class="input" id="bv-nome" maxlength="30" autocomplete="given-name" value="${esc(r.nome)}" placeholder="Seu nome">
+      <button type="button" class="btn prim cheio" id="bv-ok" style="margin-top:16px">Continuar</button>`;
+    if (passo === 1) box.innerHTML = `${voltar()}${bolinhas()}<h2>${esc(r.nome)}, você é:</h2>
+      <p>Assim o boneco da aba Medidas já aparece certo para você.</p>
+      <div class="bv-opcoes dois">
+        <button type="button" class="bv-op" data-bv-sexo="f" aria-pressed="${r.sexo === "f"}"><span aria-hidden="true">👩</span>Mulher</button>
+        <button type="button" class="bv-op" data-bv-sexo="m" aria-pressed="${r.sexo === "m"}"><span aria-hidden="true">👨</span>Homem</button></div>`;
+    if (passo === 2) box.innerHTML = `${voltar()}${bolinhas()}<h2>Quantos dias por semana você vai treinar?</h2>
+      <p>Essa é a sua meta da semana: completando os treinos, você ganha 1 ponto ⭐.</p>
+      <div class="bv-dias" role="radiogroup" aria-label="Dias por semana">${[1, 2, 3, 4, 5, 6, 7].map((n) =>
+        `<button type="button" role="radio" data-bv-dias="${n}" aria-checked="${r.dias === n}" aria-label="${plural(n, "dia", "dias")}">${n}</button>`).join("")}</div>
+      <p class="pequeno muted" id="bv-dias-txt" style="margin-top:10px;text-align:center">${plural(r.dias, "treino", "treinos")} por semana</p>
+      <button type="button" class="btn prim cheio" id="bv-ok" style="margin-top:16px">Continuar</button>`;
+    if (passo === 3) box.innerHTML = `${voltar()}${bolinhas()}<h2>${ola}! Agora, seus treinos</h2>
+      <p>Como você quer começar?</p>
+      <div class="bv-opcoes">
+        <button type="button" class="bv-op largo" data-bv-tr="montar"><span aria-hidden="true">✍️</span><b>Quero digitar meu treino</b><small>Monte com os exercícios da biblioteca ou escreva os seus.</small></button>
+        <button type="button" class="bv-op largo" data-bv-tr="prontos"><span aria-hidden="true">📋</span><b>Quero usar os treinos prontos</b><small>Escolha um e comece na hora, ou copie e ajuste do seu jeito.</small></button></div>
+      <button type="button" class="btn cheio" data-bv-tr="depois" style="margin-top:12px">Deixar para depois</button>`;
+    $("#bv-voltar", box)?.addEventListener("click", () => { passo--; desenhar(); });
+    $("#bv-ok", box)?.addEventListener("click", () => {
+      if (passo === 0) {
+        r.nome = $("#bv-nome", box).value.trim();
+        if (!r.nome) { aviso("Escreva como quer ser chamado(a)."); $("#bv-nome", box).focus(); return; }
+      }
+      passo++; desenhar();
+    });
+    $("#bv-nome", box)?.addEventListener("keydown", (e) => { if (e.key === "Enter") $("#bv-ok", box).click(); });
+    $$("[data-bv-sexo]", box).forEach((b) => b.addEventListener("click", () => { r.sexo = b.dataset.bvSexo; passo++; desenhar(); }));
+    $$("[data-bv-dias]", box).forEach((b) => b.addEventListener("click", () => {
+      r.dias = Number(b.dataset.bvDias);
+      $$("[data-bv-dias]", box).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+      $("#bv-dias-txt", box).textContent = `${plural(r.dias, "treino", "treinos")} por semana`;
+    }));
+    $$("[data-bv-tr]", box).forEach((b) => b.addEventListener("click", () => {
+      guardar(); m.fechar();
+      const o = b.dataset.bvTr;
+      if (o === "montar") editarTreinoPlano(null);
+      else if (o === "prontos") abrirProntos();
+      else aviso("Tudo pronto! Quando quiser, monte seus treinos aqui na aba Treino.");
+    }));
+    setTimeout(() => $("input, .bv-op, [data-bv-dias][aria-checked=true]", box)?.focus(), 30);
+  };
+  desenhar();
+}
 function avatarConteudo() {
   const foto = cfg("foto");
   if (foto) return `<img src="${foto}" alt="">`;
@@ -2707,9 +2797,9 @@ function abrirNiveis() {
     <h2>Como ganhar XP</h2>
     <div class="card bege lista-info">
       <p><b>Treino concluído:</b> +50 XP</p>
-      <p><b>Semana com 5 treinos (meta semanal):</b> +30 XP de bônus</p>
+      <p><b>Semana com ${plural(metaSem(), "treino", "treinos")} (sua meta semanal):</b> +30 XP de bônus</p>
       <p><b>Medalha desbloqueada:</b> +50 XP de bônus</p>
-      <p><b>Desafio mensal (todas as semanas do mês com 5 treinos):</b> +100 XP de bônus</p>
+      <p><b>Desafio mensal (todas as semanas do mês com ${plural(metaSem(), "treino", "treinos")}):</b> +100 XP de bônus</p>
       <p style="margin-top:14px"><b>Seu XP em ${c.ano}:</b></p>
       <p>${c.treinos} treinos × 50 = ${num(c.treinos * 50, 0)}</p>
       <p>${c.pontos} semanas × 30 = ${num(c.pontos * 30, 0)}</p>
@@ -2910,8 +3000,8 @@ function figuraSemana() {
   g.fillStyle = "#FFFFFF"; g.textAlign = "left";
   g.font = "700 60px 'Barlow Condensed', sans-serif";
   g.fillText("Meu progresso", 48, 78);
-  // pílula X/5
-  const txt = `${qtd}/5 treinos`;
+  // pílula X/meta
+  const txt = `${qtd}/${metaSem()} treinos`;
   g.font = "700 30px Montserrat, sans-serif";
   const pw = g.measureText(txt).width + 48, px = W - 48 - pw;
   g.beginPath(); g.roundRect ? g.roundRect(px, 50, pw, 56, 28) : g.rect(px, 50, pw, 56);
@@ -3873,10 +3963,16 @@ function rPerfil() {
     </div>
     <form class="card" id="pf-form-nome">
       <h3>Seu nome</h3>
-      <label class="label" for="pf-nome">Como você quer ser chamada</label>
+      <label class="label" for="pf-nome">Como você quer ser chamado(a)</label>
       <input class="input" id="pf-nome" maxlength="30" autocomplete="given-name" value="${esc(nome)}" placeholder="Seu nome">
       <button class="btn prim cheio" type="submit" style="margin-top:14px">Salvar nome</button>
     </form>
+    <div class="card">
+      <h3>Treinos por semana</h3>
+      <p class="pequeno muted" style="margin:4px 0 12px">Sua meta da semana: completando, você ganha 1 ponto ⭐.</p>
+      <div class="bv-dias" role="radiogroup" aria-label="Treinos por semana">${[1, 2, 3, 4, 5, 6, 7].map((n) =>
+        `<button type="button" role="radio" data-pf-meta="${n}" aria-checked="${metaSem() === n}" aria-label="${plural(n, "treino", "treinos")}">${n}</button>`).join("")}</div>
+    </div>
     <div class="card">
       <h3>Aparência</h3>
       <p class="pequeno muted" style="margin:4px 0 12px">Cor do fundo do app.</p>
@@ -3910,6 +4006,7 @@ function rPerfil() {
   if (situacao.admin) { if (acessos.length) rAcessos(); contarPendentes(); }
   $("#pf-foto").addEventListener("click", editarFoto);
   $$("[data-pf-sexo]").forEach((b) => b.addEventListener("click", () => { setCfg("sexo", b.dataset.pfSexo); salvar(); rPerfil(); aviso("Boneco atualizado!"); }));
+  $$("[data-pf-meta]").forEach((b) => b.addEventListener("click", () => { setCfg("metaSemana", Number(b.dataset.pfMeta)); salvar(); rPerfil(); aviso(`Meta: ${plural(Number(b.dataset.pfMeta), "treino", "treinos")} por semana.`); }));
   $$("[data-pf-tema]").forEach((b) => b.addEventListener("click", () => { setCfg("tema", b.dataset.pfTema); salvar(); aplicarTema(); rPerfil(); }));
   $("#pf-sync").addEventListener("click", () => nuvem.sincronizar());
   $("#pf-form-nome").addEventListener("submit", (e) => {
@@ -4155,6 +4252,7 @@ async function abrirApp() {
   await nuvem.sincronizar();
   if (cfg("plano") == null && regs().some((r) => MODELO.some((t) => t.id === r.id))) { setCfg("plano", modeloCopia()); salvar(); renderTudo(); }
   if (await carregarBib()) renderTudo(true);
+  boasVindas();
 }
 
 // ---------- painel da administradora (aba Perfil) ----------
@@ -4223,7 +4321,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-10p";
+const VERSAO = "2026-12-11a";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
