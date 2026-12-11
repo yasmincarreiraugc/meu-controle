@@ -734,6 +734,9 @@ svg.demo { display: block; width: 100%; height: 100%; }
 .mais-filtros summary { cursor: pointer; font-weight: 700; font-size: 14px; min-height: 44px; display: flex; align-items: center; }
 .quadro { width: 100%; border: 0; background: #fff; border-radius: 24px; padding: 10px 16px 10px 10px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; text-align: left; box-shadow: 0 1px 2px rgba(32,37,43,.05); }
 .capa-foto { width: 100%; height: 100%; object-fit: cover; display: block; }
+.capa-box { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
+.capa-fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(14px) brightness(.85); transform: scale(1.2); }
+.capa-foto.inteira { position: relative; object-fit: contain; }
 .capa-topo { height: min(420px, 105vw); margin: 12px 0 16px; border-radius: 24px; overflow: hidden; }
 .quadro-fig { width: 116px; height: 150px; flex: none; border-radius: 18px; background: linear-gradient(180deg, #F4F6F7, #E1E6EA); overflow: hidden; }
 .quadro-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
@@ -1095,7 +1098,7 @@ const PRONTOS_BASE = [
     dias: [
       { nome: "Pernas e glúteo", emoji: "🦵", itens: [["leg-press", 3, "12", 60], ["cadeira-extensora", 3, "12", 60], ["cadeira-flexora", 3, "12", 60], ["abdutora", 3, "15", 45], ["adutora", 3, "15", 45], ["panturrilha-sentada", 3, "15", 45]] },
       { nome: "Costas, peito, ombros e braços", emoji: "💪", itens: [["puxada-frontal", 3, "12", 60], ["supino-maquina", 3, "12", 60], ["remada-baixa", 3, "12", 60], ["desenvolvimento-maquina", 3, "12", 60], ["rosca-polia", 2, "12", 45], ["triceps-corda", 2, "12", 45], ["prancha", 3, "30s", 45]] }] },
-  { id: "p-a-pernas", capa: "capas/academia-intermediario.jpg", capaPos: "50% 40%", cat: "Academia", nome: "Academia: intermediário ABC", emoji: "🏋️‍♀️", objetivo: "Hipertrofia", nivel: "Intermediário", local: "Academia", equip: "Barra, máquinas e halteres", divisao: "Dividido em A, B e C", freq: "3 a 5x por semana, seguindo A, B, C",
+  { id: "p-a-pernas", capa: "capas/academia-intermediario.jpg", capaInteira: true, cat: "Academia", nome: "Academia: intermediário ABC", emoji: "🏋️‍♀️", objetivo: "Hipertrofia", nivel: "Intermediário", local: "Academia", equip: "Barra, máquinas e halteres", divisao: "Dividido em A, B e C", freq: "3 a 5x por semana, seguindo A, B, C",
     desc: "Um dia para a frente da coxa e glúteo, um para a parte de cima e um para posterior e glúteo.",
     semana: [[1, 0], [2, 1], [3, 2], [5, 0], [6, 1]],
     dias: [
@@ -1105,7 +1108,7 @@ const PRONTOS_BASE = [
   { id: "p-abdomen", capa: "capas/abdomen.jpg", capaPos: "40% 62%", cat: "Barriga e cardio", nome: "Abdômen e core em 15 min", emoji: "🔥", objetivo: "Condicionamento", nivel: "Iniciante", local: "Em casa", equip: "Sem equipamento", divisao: "Abdômen", freq: "2 a 4x por semana (repete o mesmo treino, pode ser depois de outro treino)",
     desc: "Rápido para encaixar depois do treino ou em casa.",
     itens: [["prancha", 3, "30s", 30], ["abdominal-supra", 3, "15", 30], ["bicicleta", 3, "20", 30], ["dead-bug", 3, "12", 30], ["prancha-lateral", 2, "20s", 30], ["elevacao-pernas", 3, "12", 30]] },
-  { id: "p-hiit", capa: "capas/hiit.jpg", capaPos: "50% 35%", cat: "Barriga e cardio", nome: "HIIT queima em casa", emoji: "⚡", objetivo: "Condicionamento", nivel: "Intermediário", local: "Em casa", equip: "Sem equipamento", divisao: "Corpo todo", freq: "2 a 3x por semana (repete o mesmo treino, nunca dois dias seguidos)",
+  { id: "p-hiit", capa: "capas/hiit.jpg", capaInteira: true, cat: "Barriga e cardio", nome: "HIIT queima em casa", emoji: "⚡", objetivo: "Condicionamento", nivel: "Intermediário", local: "Em casa", equip: "Sem equipamento", divisao: "Corpo todo", freq: "2 a 3x por semana (repete o mesmo treino, nunca dois dias seguidos)",
     desc: "Treino curto e intenso para suar e acelerar o coração.",
     itens: [["polichinelo", 4, "40s", 20], ["agachamento-salto", 4, "12", 20], ["escalador", 4, "30s", 20], ["burpee", 4, "8", 30], ["corrida-parada", 4, "40s", 20]] },
   { id: "p-seca-barriga", capa: "capas/seca-barriga.jpg", capaPos: "40% 45%", cat: "Barriga e cardio", nome: "Treino seca barriga", emoji: "🔥", objetivo: "Emagrecimento", nivel: "Intermediário", local: "Em casa", equip: "Sem equipamento", divisao: "Dividido em A e B", freq: "4x por semana, alternando A e B",
@@ -1114,20 +1117,20 @@ const PRONTOS_BASE = [
     dias: [
       { nome: "Circuito queima", emoji: "⚡", itens: [["polichinelo", 4, "45s", 15], ["escalador", 4, "30s", 15], ["agachamento-salto", 3, "15", 30], ["burpee", 3, "8", 30], ["corrida-parada", 3, "45s", 30]] },
       { nome: "Abdômen e pernas", emoji: "🔥", itens: [["abdominal-supra", 3, "20", 20], ["bicicleta", 3, "20", 20], ["elevacao-pernas", 3, "15", 20], ["prancha", 3, "40s", 20], ["agachamento-corpo", 3, "20", 30], ["afundo-corpo", 3, "12 cada", 30]] }] },
-  { id: "p-mulher-slim", capa: "capas/mulher-slim.jpg", capaPos: "50% 18%", cat: "Mulher", nome: "Mulher: corpo slim", emoji: "🤸‍♀️", objetivo: "Emagrecimento", nivel: "Intermediário", local: "Academia", equip: "Halteres, máquinas e polia", divisao: "Dividido em A e B", freq: "4x por semana, alternando A e B",
+  { id: "p-mulher-slim", capa: "capas/mulher-slim.jpg", capaPos: "50% 0%", cat: "Mulher", nome: "Mulher: corpo slim", emoji: "🤸‍♀️", objetivo: "Emagrecimento", nivel: "Intermediário", local: "Academia", equip: "Halteres, máquinas e polia", divisao: "Dividido em A e B", freq: "4x por semana, alternando A e B",
     desc: "Corpo definido e leve: carga moderada, mais repetições e descanso curto para gastar mais energia.",
     semana: [[1, 0], [2, 1], [4, 0], [5, 1]],
     dias: [
       { nome: "Pernas e glúteo", emoji: "🍑", itens: [["agachamento-goblet", 3, "15", 45], ["passada", 3, "12 cada", 45], ["stiff", 3, "15", 45], ["abdutora", 3, "20", 30], ["cadeira-extensora", 3, "15", 30], ["escalador", 3, "40s", 30]] },
       { nome: "Braços, costas e abdômen", emoji: "💪", itens: [["remada-baixa", 3, "15", 45], ["supino-halteres", 3, "12", 45], ["elevacao-lateral", 3, "15", 30], ["triceps-corda", 3, "15", 30], ["rosca-alternada", 3, "12", 30], ["prancha", 3, "40s", 30], ["bicicleta", 3, "20", 30]] }] },
-  { id: "p-mulher-cavalona", capa: "capas/mulher-cavalona.jpg", capaPos: "50% 22%", cat: "Mulher", nome: "Mulher: corpo cavalona", emoji: "🍑", objetivo: "Hipertrofia", nivel: "Avançado", local: "Academia", equip: "Barra, máquinas e halteres", divisao: "Dividido em A, B e C", freq: "3 a 5x por semana, seguindo A, B, C",
+  { id: "p-mulher-cavalona", capa: "capas/mulher-cavalona.jpg", capaInteira: true, cat: "Mulher", nome: "Mulher: corpo cavalona", emoji: "🍑", objetivo: "Hipertrofia", nivel: "Avançado", local: "Academia", equip: "Barra, máquinas e halteres", divisao: "Dividido em A, B e C", freq: "3 a 5x por semana, seguindo A, B, C",
     desc: "Pernas grossas e glúteo grande: carga alta, poucas repetições e descanso maior. Dois dias de perna e um de parte de cima.",
     semana: [[1, 0], [2, 1], [4, 2], [5, 0], [6, 1]],
     dias: [
       { nome: "Quadríceps e glúteo", emoji: "🍑", itens: [["agachamento-livre", 5, "8", 120], ["hip-thrust", 4, "8", 120], ["leg-press", 4, "10", 90], ["cadeira-extensora", 3, "12", 60], ["abdutora", 4, "15", 45]] },
       { nome: "Costas, ombros e braços", emoji: "💪", itens: [["puxada-frontal", 4, "10", 75], ["remada-unilateral", 3, "10 cada", 60], ["desenvolvimento", 3, "10", 60], ["elevacao-lateral", 3, "15", 45], ["triceps-corda", 3, "12", 45], ["rosca-martelo", 3, "12", 45]] },
       { nome: "Posterior e glúteo", emoji: "🦵", itens: [["stiff-barra", 4, "10", 90], ["bulgaro", 3, "10 cada", 90], ["mesa-flexora", 4, "12", 60], ["coice-polia", 3, "12 cada", 45], ["panturrilha-pe", 4, "15", 45]] }] },
-  { id: "p-mulher-bumbum", capa: "capas/mulher-bumbum.jpg", capaPos: "45% 35%", cat: "Mulher", nome: "Mulher: bumbum e quadríceps", emoji: "🦵", objetivo: "Hipertrofia", nivel: "Intermediário", local: "Academia", equip: "Barra, máquinas e polia", divisao: "Dividido em A, B e C", freq: "3 a 5x por semana, seguindo A, B, C",
+  { id: "p-mulher-bumbum", capa: "capas/mulher-bumbum.jpg", capaInteira: true, cat: "Mulher", nome: "Mulher: bumbum e quadríceps", emoji: "🦵", objetivo: "Hipertrofia", nivel: "Intermediário", local: "Academia", equip: "Barra, máquinas e polia", divisao: "Dividido em A, B e C", freq: "3 a 5x por semana, seguindo A, B, C",
     desc: "Foco total em glúteo e na frente da coxa, com um dia leve de parte de cima para equilibrar.",
     semana: [[1, 0], [2, 1], [4, 2], [5, 0], [6, 1]],
     dias: [
@@ -1260,8 +1263,11 @@ function prontoComoTreino(p, copia = false, di = 0) {
   };
 }
 // Capa do treino pronto: foto (se tiver) ou o boneco do primeiro exercício.
+// capaInteira: mostra a foto inteira, com a própria foto desfocada preenchendo as laterais.
 const capaPronto = (p) => (p.capa
-  ? `<img class="capa-foto" src="${esc(p.capa)}" alt="" style="object-position:${esc(p.capaPos || "50% 35%")}">`
+  ? (p.capaInteira
+    ? `<span class="capa-box"><img class="capa-fundo" src="${esc(p.capa)}" alt=""><img class="capa-foto inteira" src="${esc(p.capa)}" alt=""></span>`
+    : `<img class="capa-foto" src="${esc(p.capa)}" alt="" style="object-position:${esc(p.capaPos || "50% 35%")}">`)
   : demoSvg(itensTodos(p).find((it) => it.b && exDe(it.b))?.b));
 const prontoDoId = (id) => { const x = diaPronto(id); return x ? prontoComoTreino(x.p, false, x.i) : null; };
 function tempoSerie(r) {
@@ -4327,7 +4333,7 @@ async function iniciar() {
 }
 // ---------- versão nova do app e dados sempre em dia ----------
 // Troque VERSAO a cada publicação: o app aberto percebe e oferece atualizar.
-const VERSAO = "2026-12-11f";
+const VERSAO = "2026-12-11g";
 let avisoVersao = false;
 async function checarVersao() {
   if (avisoVersao || !location.protocol.startsWith("http")) return;
